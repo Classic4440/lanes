@@ -38,7 +38,10 @@ export function ProjectsDialog({ controller, open, onClose }: { controller: Cont
                   void controller.openProject(p.id);
                 }}
               >
-                <span className="block truncate text-sm font-medium text-foreground">{p.name}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="block truncate text-sm font-medium text-foreground">{p.name}</span>
+                  {p.source && p.source !== "local" ? <span className="shrink-0 rounded border border-border px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-muted-foreground">{p.source === "both" ? "Cloud" : p.source === "cloud-newer" ? "Cloud newer" : "Cloud only"}</span> : null}
+                </span>
                 <span className="block text-xs text-muted-foreground">
                   {formatClock(p.duration).slice(0, 5)} · {p.tracks} tracks · {new Date(p.updatedAt).toLocaleString()}
                 </span>
@@ -74,7 +77,7 @@ export function ProjectsDialog({ controller, open, onClose }: { controller: Cont
               e.target.value = "";
             }}
           />
-          <p className="text-xs text-muted-foreground">Everything is stored in this browser.</p>
+          <p className="text-xs text-muted-foreground">Audio stays in this browser. Cloud snapshots sync project structure and MIDI only.</p>
         </div>
       </div>
     </div>
