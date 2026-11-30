@@ -33,6 +33,7 @@ export interface LanesProjectInsert {
 }
 
 export interface LanesProjectUpdate {
+  revision?: number;
   project_name?: string;
   daw_state?: Json;
   midi_data?: Json | null;
