@@ -21,6 +21,7 @@ export interface ProjectSummary {
   updatedAt: number;
   duration: number;
   tracks: number;
+  source?: "local" | "cloud" | "both" | "cloud-newer";
 }
 
 function idb(): IDBFactory {
