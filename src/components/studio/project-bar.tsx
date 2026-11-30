@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { AudioWaveform, Download, FilePlus2, FolderOpen, Redo2, Save, Undo2 } from "lucide-react";
+import { AudioWaveform, CloudUpload, Download, FilePlus2, FolderOpen, Redo2, Save, Undo2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Controller } from "@/lib/daw/controller";
@@ -47,7 +47,10 @@ export function ProjectBar({ controller, onOpen }: { controller: Controller; onO
         className="w-44 min-w-0 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm text-foreground outline-none hover:border-border focus:border-primary"
       />
       <span className={"text-xs " + (cs.saveError ? "text-destructive" : "text-muted-foreground")} role="status">
-        {cs.saveError ? "Could not save" : formatSaved(ps.lastSavedAt, ps.dirty)}
+        {cs.saveError ? "Could not save locally" : formatSaved(ps.lastSavedAt, ps.dirty)}
+      </span>
+      <span className={"text-[11px] " + (cs.cloudStatus === "error" ? "text-destructive" : "text-muted-foreground")} role="status" title={cs.cloudSyncError ?? "Cloud snapshots contain project structure and MIDI, not audio files."}>
+        {cs.cloudStatus === "synced" ? "Cloud synced" : cs.cloudStatus === "syncing" ? "Cloud syncing…" : cs.cloudStatus === "error" ? "Cloud sync issue" : "Local only"}
       </span>
 
       <div className="ml-auto flex flex-wrap items-center gap-1">
@@ -65,6 +68,10 @@ export function ProjectBar({ controller, onOpen }: { controller: Controller; onO
         <Button type="button" size="sm" variant="ghost" title="Open a saved project" onClick={onOpen}>
           <FolderOpen className="size-4" />
           Open
+        </Button>
+        <Button type="button" size="sm" variant="ghost" title="Sync project structure and MIDI to your private cloud account" onClick={() => void controller.syncCurrentProject()}>
+          <CloudUpload className="size-4" />
+          Sync cloud
         </Button>
         <Button type="button" size="sm" variant="ghost" title="Save now (Ctrl+S)" onClick={() => void controller.saveNow()}>
           <Save className="size-4" />
