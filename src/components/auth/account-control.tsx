@@ -172,10 +172,12 @@ export function AccountControl() {
                     <input required minLength={3} maxLength={20} pattern="[a-zA-Z0-9_-]{3,20}" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} className="h-10 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-primary" />
                   </label>
                 ) : null}
-                <label className="block space-y-1 text-sm">
-                  <span>Email address</span>
-                  <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="h-10 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-primary" />
-                </label>
+                {mode !== "update-password" ? (
+                  <label className="block space-y-1 text-sm">
+                    <span>Email address</span>
+                    <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="h-10 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-primary" />
+                  </label>
+                ) : null}
                 {mode !== "reset" ? (
                   <label className="block space-y-1 text-sm">
                     <span>{mode === "update-password" ? "New password" : "Password"}</span>
