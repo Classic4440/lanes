@@ -87,7 +87,9 @@ export function Timeline({ controller }: { controller: Controller }) {
 
   // Latest values for event handlers / draw without re-binding.
   const live = useRef({ project, selection, rows, pxPerSec, viewW, totalH, peaksVersion: cs.peaksVersion });
-  live.current = { project, selection, rows, pxPerSec, viewW, totalH, peaksVersion: cs.peaksVersion };
+  useLayoutEffect(() => {
+    live.current = { project, selection, rows, pxPerSec, viewW, totalH, peaksVersion: cs.peaksVersion };
+  }, [project, selection, rows, pxPerSec, viewW, totalH, cs.peaksVersion]);
 
   const viewport = () => ({ pxPerSec: live.current.pxPerSec, scrollX: scrollerRef.current?.scrollLeft ?? 0 });
 
