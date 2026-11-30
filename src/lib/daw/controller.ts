@@ -68,6 +68,12 @@ export interface RebuildScores {
 const MATCH_SECONDS = 120;
 const REBUILD_RATE = 22050;
 
+function formatTransferSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
+}
+
 type Listener = () => void;
 
 export class Controller {
@@ -350,6 +356,8 @@ export class Controller {
         throw new Error("A newer cloud copy exists. Open that copy before uploading media.");
       }
       const assets = Object.values(project.assets);
+      const estimatedBytes = assets.reduce((total, asset) => total + Math.max(0, asset.size), 0);
+      if (assets.length > 0 && !window.confirm(`Upload ${assets.length} original audio file(s) (${formatTransferSize(estimatedBytes)}) to your private cloud storage? This uses your internet data and Supabase storage quota.`)) return;
       if (assets.length === 0) {
         await this.syncCloudSnapshot(project);
         this.set({ cloudMediaStatus: "complete", cloudMediaProgress: { completed: 0, total: 0 } });
@@ -390,6 +398,8 @@ export class Controller {
       const userId = await cloudDb.getOptionalAuthenticatedUserId();
       if (!userId) throw new Error("Sign in to your shared creative-app account before downloading media.");
       const missing = [...this.state.missing];
+      const estimatedBytes = missing.reduce((total, item) => total + Math.max(0, project.assets[item.id]?.size ?? 0), 0);
+      if (missing.length > 0 && !window.confirm(`Download ${missing.length} missing audio file(s) (${formatTransferSize(estimatedBytes)}) from your private cloud storage? This uses your internet data.`)) return;
       if (missing.length === 0) {
         this.set({ cloudMediaStatus: "complete", cloudMediaProgress: { completed: 0, total: 0 } });
         return;
