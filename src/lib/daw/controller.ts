@@ -186,6 +186,11 @@ export class Controller {
         return;
       }
       if (this.cloudUserId !== userId) {
+        if (this.cloudUserId !== null) {
+          this.cloudSyncQueue.clear();
+          if (this.cloudSyncTimer) clearTimeout(this.cloudSyncTimer);
+          this.cloudSyncTimer = null;
+        }
         this.cloudUserId = userId;
         this.cloudRevisions.clear();
       }
