@@ -184,6 +184,7 @@ export class Controller {
         this.set({ projects: local.map((p) => ({ ...p, source: "local" })), cloudStatus: "signed-out", cloudSyncError: null });
         return;
       }
+      const previousCloudRevisions = new Map(this.cloudRevisions);
       const remote = await cloudDb.listUserLanesProjects();
       const remoteById = new Map(remote.map((p) => [p.id, p]));
       this.cloudRevisions.clear();
@@ -193,8 +194,10 @@ export class Controller {
         const cloud = remoteById.get(p.id);
         if (!cloud) return { ...p, source: "local" as const };
         const delta = Date.parse(cloud.updatedAt) - p.updatedAt;
-        const cloudNewer = delta > 5_000;
-        const localNewer = delta < -5_000;
+        const revisionChanged = previousCloudRevisions.has(p.id)
+          && previousCloudRevisions.get(p.id) !== cloud.revision;
+        const cloudNewer = revisionChanged || delta > 5_000;
+        const localNewer = !revisionChanged && delta < -5_000;
         return { ...p, source: cloudNewer ? "cloud-newer" as const : localNewer ? "local" as const : "both" as const };
       });
       const localIds = new Set(local.map((p) => p.id));
