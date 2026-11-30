@@ -74,7 +74,7 @@ This section records the current shared Supabase account implementation. The Bet
 
 - LANES now has an email/password account control backed by the shared Supabase Auth project `adglpnjjavgohrriieme`.
 - Production origin: `https://lanes.uwon.workers.dev`.
-- Required Cloudflare Pages/Workers build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Both are public browser configuration; never place a service-role/secret key in a Vite variable.
+- Required Cloudflare Pages/Workers build variables: `VITE_SUPABASE_URL`, and `VITE_SUPABASE_PUBLISHABLE_KEY` (recommended) or `VITE_SUPABASE_ANON_KEY`. Both are public browser configuration; never place a service-role/secret key in a Vite variable.
 - Sign-up writes a username to Supabase user metadata and explicitly redirects confirmation to `window.location.origin`. Password recovery also redirects to the current origin.
 - The account control uses Supabase Auth session state; the existing `lanes_projects` data helper verifies the current Supabase user with `auth.getUser()` and scopes reads/writes by that user id.
 - The Better Auth/Grok integration remains for platform gate identity and connector access. It is not the identity used by the shared Supabase project table.
