@@ -49,8 +49,9 @@ export function ProjectBar({ controller, onOpen }: { controller: Controller; onO
       <span className={"text-xs " + (cs.saveError ? "text-destructive" : "text-muted-foreground")} role="status">
         {cs.saveError ? "Could not save locally" : formatSaved(ps.lastSavedAt, ps.dirty)}
       </span>
-      <span className={"text-[11px] " + (cs.cloudStatus === "error" ? "text-destructive" : "text-muted-foreground")} role="status" title={cs.cloudSyncError ?? "Cloud snapshots contain project structure and MIDI, not audio files."}>
+      <span className={"text-[11px] " + (cs.cloudStatus === "error" || cs.cloudMediaStatus === "error" ? "text-destructive" : "text-muted-foreground")} role="status" title={cs.cloudSyncError ?? "Project structure and audio media are uploaded separately."}>
         {cs.cloudStatus === "synced" ? "Cloud synced" : cs.cloudStatus === "syncing" ? "Cloud syncing…" : cs.cloudStatus === "error" ? "Cloud sync issue" : "Local only"}
+        {cs.cloudMediaStatus === "uploading" || cs.cloudMediaStatus === "downloading" ? ` · Media ${cs.cloudMediaProgress?.completed ?? 0}/${cs.cloudMediaProgress?.total ?? 0}` : cs.cloudMediaStatus === "complete" ? " · Media ready" : ""}
       </span>
 
       <div className="ml-auto flex flex-wrap items-center gap-1">
@@ -69,9 +70,13 @@ export function ProjectBar({ controller, onOpen }: { controller: Controller; onO
           <FolderOpen className="size-4" />
           Open
         </Button>
-        <Button type="button" size="sm" variant="ghost" title="Sync project structure and MIDI to your private cloud account" onClick={() => void controller.syncCurrentProject()}>
+        <Button type="button" size="sm" variant="ghost" title="Sync project structure and MIDI to your private cloud account" onClick={() => void controller.syncCurrentProject()} disabled={Boolean(cs.busy)}>
           <CloudUpload className="size-4" />
           Sync cloud
+        </Button>
+        <Button type="button" size="sm" variant="ghost" title="Upload this project's original audio files to private cloud storage" onClick={() => void controller.syncProjectMedia()} disabled={Boolean(cs.busy) || cs.cloudStatus === "signed-out"}>
+          <CloudUpload className="size-4" />
+          Upload media
         </Button>
         <Button type="button" size="sm" variant="ghost" title="Save now (Ctrl+S)" onClick={() => void controller.saveNow()}>
           <Save className="size-4" />
