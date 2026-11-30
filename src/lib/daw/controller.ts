@@ -75,6 +75,8 @@ export class Controller {
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private cloudSyncTimer: ReturnType<typeof setTimeout> | null = null;
   private cloudSyncQueue = new Set<string>();
+  private cloudSyncOwners = new Map<string, string>();
+  private cloudUserId: string | null = null;
   private saving: Promise<void> = Promise.resolve();
   private lastRevision = -1;
   private cloudRevisions = new Map<string, number>();
@@ -165,6 +167,14 @@ export class Controller {
 
     try {
       const userId = await cloudDb.getOptionalAuthenticatedUserId();
+      if (userId !== this.cloudUserId) {
+        this.cloudRevisions.clear();
+        this.cloudSyncQueue.clear();
+        this.cloudSyncOwners.clear();
+        if (this.cloudSyncTimer) clearTimeout(this.cloudSyncTimer);
+        this.cloudSyncTimer = null;
+        this.cloudUserId = userId;
+      }
       if (!userId) {
         this.set({ projects: local.map((p) => ({ ...p, source: "local" })), cloudStatus: "signed-out" });
         return;
@@ -237,10 +247,14 @@ export class Controller {
     await this.saving;
     const projectIds = [...this.cloudSyncQueue];
     this.cloudSyncQueue.clear();
+    const activeUserId = await cloudDb.getOptionalAuthenticatedUserId().catch(() => null);
     for (const projectId of projectIds) {
+      const queuedOwner = this.cloudSyncOwners.get(projectId);
+      this.cloudSyncOwners.delete(projectId);
+      if (!activeUserId || !queuedOwner || queuedOwner !== activeUserId) continue;
       try {
         const local = await db.loadProject(projectId);
-        if (local) await this.syncCloudSnapshot(local.project);
+        if (local) await this.syncCloudSnapshot(local.project, queuedOwner);
       } catch (err) {
         this.set({ cloudStatus: "error", cloudSyncError: err instanceof Error ? err.message : String(err) });
       }
@@ -249,11 +263,20 @@ export class Controller {
   }
 
   /** Save one metadata-only cloud snapshot. Audio blobs remain in IndexedDB. */
-  private async syncCloudSnapshot(project: Project): Promise<void> {
+  private async syncCloudSnapshot(project: Project, expectedUserId?: string): Promise<void> {
     const userId = await cloudDb.getOptionalAuthenticatedUserId();
     if (!userId) {
       this.set({ cloudStatus: "signed-out", cloudSyncError: null });
       return;
+    }
+    if (expectedUserId && userId !== expectedUserId) {
+      throw new Error("The signed-in account changed before this cloud save completed. The local project was preserved.");
+    }
+    if (this.cloudUserId !== userId) {
+      this.cloudRevisions.clear();
+      this.cloudSyncQueue.clear();
+      this.cloudSyncOwners.clear();
+      this.cloudUserId = userId;
     }
     this.set({ cloudStatus: "syncing", cloudSyncError: null });
     const snapshot = JSON.parse(serializeProject(project)) as cloudDb.Json;
