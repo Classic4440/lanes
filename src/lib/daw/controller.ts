@@ -370,7 +370,7 @@ export class Controller {
       try {
         for (let index = 0; index < localAssets.length; index += 1) {
           const asset = localAssets[index]!;
-          await uploadProjectAsset(userId, project.id, asset.id, asset.blob, asset.mime);
+          await uploadProjectAsset(userId, project.id, asset.id, asset.name, asset.blob, asset.mime, { role: project.assets[asset.id]?.role ?? "import", duration: project.assets[asset.id]?.duration ?? 0, sample_rate: project.assets[asset.id]?.sampleRate ?? 0, channels: project.assets[asset.id]?.channels ?? 0 });
           const completed = index + 1;
           this.set({ cloudMediaProgress: { completed, total: localAssets.length } });
           progress((completed / localAssets.length) * 100, `Uploading ${asset.name}`);
