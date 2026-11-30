@@ -91,5 +91,3 @@ export function getSupabaseClient(): SupabaseClient<Database> {
   }
   return browserClient;
 }
-
-export const supabase: SupabaseClient<Database> = getSupabaseClient();
