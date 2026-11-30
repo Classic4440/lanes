@@ -92,6 +92,10 @@ export function ProjectBar({ controller, onOpen, onOpenShared }: { controller: C
             Download media ({cs.missing.length})
           </Button>
         ) : null}
+        <Button type="button" size="sm" variant="ghost" title="Browse private files shared by connected creative apps" onClick={onOpenShared} disabled={cs.cloudStatus === "signed-out"}>
+          <Library className="size-4" />
+          Shared library
+        </Button>
         <Button type="button" size="sm" variant="ghost" title="Save now (Ctrl+S)" onClick={() => void controller.saveNow()}>
           <Save className="size-4" />
           Save
