@@ -17,6 +17,12 @@ export function ProjectBar({ controller, onOpen }: { controller: Controller; onO
     queueMicrotask(() => setName(project.name));
   }, [project.name]);
 
+  useEffect(() => {
+    const refreshCloudAccount = () => void controller.refreshProjects();
+    window.addEventListener("lanes-auth-changed", refreshCloudAccount);
+    return () => window.removeEventListener("lanes-auth-changed", refreshCloudAccount);
+  }, [controller]);
+
   const commitName = () => {
     if (name.trim() && name.trim() !== project.name) controller.renameProject(name);
     else setName(project.name);
@@ -74,10 +80,18 @@ export function ProjectBar({ controller, onOpen }: { controller: Controller; onO
           <CloudUpload className="size-4" />
           Sync cloud
         </Button>
-        <Button type="button" size="sm" variant="ghost" title="Upload this project's original audio files to private cloud storage" onClick={() => void controller.syncProjectMedia()} disabled={Boolean(cs.busy) || cs.cloudStatus === "signed-out"}>
-          <CloudUpload className="size-4" />
-          Upload media
-        </Button>
+        {Object.keys(project.assets).length > 0 ? (
+          <Button type="button" size="sm" variant="ghost" title="Upload this project's original audio files to private cloud storage" onClick={() => void controller.syncProjectMedia()} disabled={Boolean(cs.busy) || cs.cloudStatus === "signed-out"}>
+            <CloudUpload className="size-4" />
+            Upload media
+          </Button>
+        ) : null}
+        {cs.missing.length > 0 ? (
+          <Button type="button" size="sm" variant="ghost" title="Download missing original audio files from private cloud storage" onClick={() => void controller.downloadMissingProjectMedia()} disabled={Boolean(cs.busy) || cs.cloudStatus === "signed-out"}>
+            <Download className="size-4" />
+            Download media ({cs.missing.length})
+          </Button>
+        ) : null}
         <Button type="button" size="sm" variant="ghost" title="Save now (Ctrl+S)" onClick={() => void controller.saveNow()}>
           <Save className="size-4" />
           Save
