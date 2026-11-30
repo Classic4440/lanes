@@ -58,7 +58,7 @@ export interface Database {
   };
 }
 
-let browserClient: SupabaseClient<Database> | null = null;
+let browserClient: SupabaseClient | null = null;
 
 function resolveSupabaseConfig(): { url: string; apiKey: string } {
   const metaEnv =
@@ -88,10 +88,10 @@ function resolveSupabaseConfig(): { url: string; apiKey: string } {
   return { url: url.replace(/\/$/, ''), apiKey };
 }
 
-export function getSupabaseClient(): SupabaseClient<Database> {
+export function getSupabaseClient(): SupabaseClient {
   if (!browserClient) {
     const { url, apiKey } = resolveSupabaseConfig();
-    browserClient = createClient<Database>(url, apiKey, {
+    browserClient = createClient(url, apiKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
