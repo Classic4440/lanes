@@ -13,7 +13,9 @@ export function ProjectBar({ controller, onOpen }: { controller: Controller; onO
   const [name, setName] = useState(project.name);
   const [exportOpen, setExportOpen] = useState(false);
   const navigate = useNavigate();
-  useEffect(() => setName(project.name), [project.name]);
+  useEffect(() => {
+    queueMicrotask(() => setName(project.name));
+  }, [project.name]);
 
   const commitName = () => {
     if (name.trim() && name.trim() !== project.name) controller.renameProject(name);
