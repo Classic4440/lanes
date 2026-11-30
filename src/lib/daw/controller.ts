@@ -80,6 +80,7 @@ export class Controller {
   private saving: Promise<void> = Promise.resolve();
   private lastRevision = -1;
   private cloudRevisions = new Map<string, number>();
+  private cloudUserId: string | null = null;
   private state: ControllerState = {
     ready: false,
     busy: null,
@@ -176,11 +177,21 @@ export class Controller {
         this.cloudUserId = userId;
       }
       if (!userId) {
-        this.set({ projects: local.map((p) => ({ ...p, source: "local" })), cloudStatus: "signed-out" });
+        this.cloudUserId = null;
+        this.cloudRevisions.clear();
+        this.cloudSyncQueue.clear();
+        if (this.cloudSyncTimer) clearTimeout(this.cloudSyncTimer);
+        this.cloudSyncTimer = null;
+        this.set({ projects: local.map((p) => ({ ...p, source: "local" })), cloudStatus: "signed-out", cloudSyncError: null });
         return;
+      }
+      if (this.cloudUserId !== userId) {
+        this.cloudUserId = userId;
+        this.cloudRevisions.clear();
       }
       const remote = await cloudDb.listUserLanesProjects();
       const remoteById = new Map(remote.map((p) => [p.id, p]));
+      this.cloudRevisions.clear();
       for (const p of remote) this.cloudRevisions.set(p.id, p.revision);
 
       const merged: db.ProjectSummary[] = local.map((p) => {
@@ -316,17 +327,22 @@ export class Controller {
 
   async syncCurrentProject(): Promise<void> {
     await this.run("Syncing cloud snapshot", async () => {
-      const project = this.store.getState().project;
-      if (!project) throw new Error("Open a project before syncing it.");
-      await db.saveProject(project, this.state.analysis ?? undefined);
+      const initialProject = this.store.getState().project;
+      if (!initialProject) throw new Error("Open a project before syncing it.");
       const userId = await cloudDb.getOptionalAuthenticatedUserId();
       if (!userId) throw new Error("Sign in to your shared creative-app account before syncing to cloud.");
+      await this.saveNow();
+      const project = this.store.getState().project ?? initialProject;
       await this.refreshProjects();
+      this.cloudSyncQueue.delete(project.id);
+      if (this.cloudSyncQueue.size === 0 && this.cloudSyncTimer) {
+        clearTimeout(this.cloudSyncTimer);
+        this.cloudSyncTimer = null;
+      }
       const summary = this.state.projects.find((item) => item.id === project.id);
       if (summary?.source === "cloud-newer") {
         throw new Error("A newer cloud copy exists. Open that cloud copy first, or export your local project before replacing anything.");
       }
-      this.cloudSyncQueue.delete(project.id);
       await this.syncCloudSnapshot(project);
       await this.refreshProjects();
     });
