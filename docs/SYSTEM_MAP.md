@@ -35,7 +35,7 @@ Set these in Cloudflare (and local `.env`) or the postMessage origin check fails
 | App | Variable | Value |
 |-----|----------|--------|
 | NoteLab2 | `VITE_LANES_URL` | `https://lanes.uwon.workers.dev` |
-| lanes | `VITE_NOTELAB_URL` | `https://notelab2.uwon.workers.dev` |
+| lanes | `VITE_NOTELAB_URL` | `https://notelab.uwon.workers.dev` |
 
 Worker name in Nitro (`vite.config.ts` → `cloudflare.wrangler.name`) is **`lanes`**.
 
@@ -60,14 +60,14 @@ Production origins confirmed by the owner:
 
 The owner's intended identity boundary is:
 - NoteLab2 + CAM Studio: shared Supabase Auth project `adglpnjjavgohrriieme`.
-- LANES: intended to join that shared identity, but migration is not implemented. Do not claim it is shared until its Better Auth session, user IDs, data ownership, and server-side authorization are deliberately migrated or bridged.
+- LANES: now joins that shared identity for account sign-in. Its IndexedDB DAW persistence is still local-only; the separate Supabase project helper has not yet been connected to the controller autosave path.
 - CAM OS: separate central operating-system identity and session boundary. Never add `https://camos.uwon.workers.dev` to the creative apps' shared Supabase Auth redirect allow-list or share its privileged session material.
 
 The shared Supabase Auth redirect allow-list should not include LANES until the LANES auth migration is ready. LANES's current OAuth callback/trusted-origin configuration belongs to its own Better Auth deployment and must be configured separately.
 
-NoteLab2 currently uses username-derived synthetic emails (`<username>@notelab.com`), which also needs a deliberate identity contract before it can be considered equivalent to CAM Studio's email/password account flow.
+New NoteLab2 accounts use real email addresses and can share credentials with LANES and CAM Studio. Legacy username-derived accounts (`<username>@notelab.com`) still need a deliberate migration/linking process.
 
-This section records verified code architecture and the owner's target. No LANES auth runtime code was changed in this documentation update.
+This section records the current shared Supabase account implementation. The Better Auth/Grok layer was retained for platform gate integration, and no CAM OS credentials are shared.
 
 
 ## Shared creative-app identity — implementation status (2026-11-30)
