@@ -27,6 +27,7 @@ export function AccountControl() {
         if (sessionError) setError(sessionError.message);
         setSession(data.session);
         setReady(true);
+        window.dispatchEvent(new Event("lanes-auth-changed"));
       }).catch((cause: unknown) => {
         if (!active) return;
         setError(cause instanceof Error ? cause.message : "Could not load account session.");
@@ -35,6 +36,7 @@ export function AccountControl() {
       const { data } = client.auth.onAuthStateChange((event, nextSession) => {
         if (!active) return;
         setSession(nextSession);
+        window.dispatchEvent(new Event("lanes-auth-changed"));
         if (event === "PASSWORD_RECOVERY") {
           setMode("update-password");
           setOpen(true);
