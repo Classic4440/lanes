@@ -39,10 +39,13 @@ export interface DawProjectRecord {
   midiData: Json | null;
   createdAt: string;
   updatedAt: string;
+  revision: number;
 }
 
 export interface SaveLanesProjectInput {
   id?: string;
+  expectedRevision?: number | null;
+  createdAt?: string;
   projectName: string;
   dawState?: Json;
   midiData?: Json | null;
@@ -56,13 +59,14 @@ export interface AttachMidiInput {
 
 function mapRowToRecord(row: LanesProjectRow): DawProjectRecord {
   return {
-    id: row.id,
+    id: row.local_project_id ?? row.id,
     userId: row.user_id,
     projectName: row.project_name,
     dawState: row.daw_state ?? {},
     midiData: row.midi_data ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    revision: Number(row.revision ?? 1),
   };
 }
 
@@ -78,150 +82,95 @@ export async function requireAuthenticatedUserId(): Promise<string> {
   return data.user.id;
 }
 
+export async function getOptionalAuthenticatedUserId(): Promise<string | null> {
+  const client = getSupabaseClient();
+  const { data, error } = await client.auth.getUser();
+  if (error) {
+    if (/session|auth session|not authenticated/i.test(error.message)) return null;
+    throw new Error(`Failed to verify Supabase auth session: ${error.message}`);
+  }
+  return data.user?.id ?? null;
+}
+
 export async function listUserLanesProjects(): Promise<DawProjectRecord[]> {
   const client = getSupabaseClient();
   const userId = await requireAuthenticatedUserId();
-
-  const { data, error } = await client
-    .from('lanes_projects')
-    .select('*')
-    .eq('user_id', userId)
-    .order('updated_at', { ascending: false });
-
-  if (error) {
-    throw new Error(`Failed to load Lanes projects: ${error.message}`);
-  }
-
-  return (data ?? []).map(mapRowToRecord);
+  const { data, error } = await client.from('lanes_projects').select('*')
+    .eq('user_id', userId).not('local_project_id', 'is', null).order('updated_at', { ascending: false });
+  if (error) throw new Error(`Failed to load Lanes cloud projects: ${error.message}`);
+  return (data ?? []).map((row) => mapRowToRecord(row as LanesProjectRow));
 }
 
 export async function getLanesProjectById(projectId: string): Promise<DawProjectRecord | null> {
-  const trimmedId = projectId.trim();
-  if (!trimmedId) {
-    throw new Error('Project ID is required.');
-  }
-
+  const localId = projectId.trim();
+  if (!localId) throw new Error('Project ID is required.');
   const client = getSupabaseClient();
   const userId = await requireAuthenticatedUserId();
-
-  const { data, error } = await client
-    .from('lanes_projects')
-    .select('*')
-    .eq('id', trimmedId)
-    .eq('user_id', userId)
-    .maybeSingle();
-
-  if (error) {
-    throw new Error(`Failed to fetch Lanes project "${trimmedId}": ${error.message}`);
-  }
-
-  return data ? mapRowToRecord(data) : null;
+  const { data, error } = await client.from('lanes_projects').select('*')
+    .eq('user_id', userId).eq('local_project_id', localId).maybeSingle();
+  if (error) throw new Error(`Failed to fetch Lanes cloud project "${localId}": ${error.message}`);
+  return data ? mapRowToRecord(data as LanesProjectRow) : null;
 }
 
 export async function createLanesProject(input: SaveLanesProjectInput): Promise<DawProjectRecord> {
   const name = input.projectName.trim();
-  if (!name) {
-    throw new Error('Project name cannot be empty.');
-  }
-
+  if (!name) throw new Error('Project name cannot be empty.');
+  const localId = input.id?.trim() || globalThis.crypto.randomUUID();
   const client = getSupabaseClient();
   const userId = await requireAuthenticatedUserId();
-  const now = new Date().toISOString();
-
-  const insertPayload: LanesProjectInsert = {
-    user_id: userId,
-    project_name: name,
-    daw_state: input.dawState ?? {},
-    midi_data: input.midiData ?? null,
-    created_at: now,
-    updated_at: now,
-  };
-
-  const { data, error } = await client
-    .from('lanes_projects')
-    .insert(insertPayload)
-    .select('*')
-    .single();
-
-  if (error || !data) {
-    throw new Error(`Failed to create Lanes project: ${error?.message ?? 'Unknown database error'}`);
-  }
-
-  return mapRowToRecord(data);
+  const { data, error } = await client.from('lanes_projects').insert({
+    user_id: userId, local_project_id: localId, project_name: name,
+    daw_state: input.dawState ?? {}, midi_data: input.midiData ?? null,
+    created_at: input.createdAt ?? new Date().toISOString(),
+    updated_at: new Date().toISOString(), revision: 1,
+  }).select('*').single();
+  if (error || !data) throw new Error(`Failed to create Lanes cloud project: ${error?.message ?? 'Unknown database error'}`);
+  return mapRowToRecord(data as LanesProjectRow);
 }
 
+/** Save one metadata-only project snapshot using optimistic concurrency. */
 export async function saveLanesProject(input: SaveLanesProjectInput): Promise<DawProjectRecord> {
   const name = input.projectName.trim();
-  if (!name) {
-    throw new Error('Project name cannot be empty.');
-  }
-
-  if (!input.id) {
-    return createLanesProject({
-      projectName: name,
-      dawState: input.dawState,
-      midiData: input.midiData,
-    });
-  }
-
+  const localId = input.id?.trim();
+  if (!localId) throw new Error('A stable local project id is required for cloud sync.');
+  if (!name) throw new Error('Project name cannot be empty.');
   const client = getSupabaseClient();
   const userId = await requireAuthenticatedUserId();
-  const now = new Date().toISOString();
-
-  const updatePayload: LanesProjectUpdate = {
-    project_name: name,
-    updated_at: now,
-  };
-
-  if (input.dawState !== undefined) {
-    updatePayload.daw_state = input.dawState;
+  const { data: current, error: readError } = await client.from('lanes_projects')
+    .select('id,revision').eq('user_id', userId).eq('local_project_id', localId).maybeSingle();
+  if (readError) throw new Error(`Failed to check cloud project revision: ${readError.message}`);
+  if (!current) {
+    if (input.expectedRevision !== undefined && input.expectedRevision !== null) {
+      throw new Error('Cloud project was removed or ownership changed. Refresh cloud projects before saving again.');
+    }
+    return createLanesProject(input);
   }
-  if (input.midiData !== undefined) {
-    updatePayload.midi_data = input.midiData;
+  const currentRevision = Number(current.revision ?? 1);
+  if (input.expectedRevision !== undefined && input.expectedRevision !== currentRevision) {
+    throw new Error('Cloud conflict: this project changed on another device. Load the cloud copy or export your local project before overwriting it.');
   }
+  const { data, error } = await client.from('lanes_projects').update({
+    project_name: name, daw_state: input.dawState ?? {}, midi_data: input.midiData ?? null,
+    updated_at: new Date().toISOString(), revision: currentRevision + 1,
+  }).eq('id', current.id).eq('user_id', userId).eq('revision', currentRevision).select('*').maybeSingle();
+  if (error) throw new Error(`Failed to save Lanes cloud project: ${error.message}`);
+  if (!data) throw new Error('Cloud conflict: another device saved this project first. Refresh before trying again.');
+  return mapRowToRecord(data as LanesProjectRow);
+}
 
-  const { data, error } = await client
-    .from('lanes_projects')
-    .update(updatePayload)
-    .eq('id', input.id)
-    .eq('user_id', userId)
-    .select('*')
-    .maybeSingle();
-
-  if (error) {
-    throw new Error(`Failed to save Lanes project "${input.id}": ${error.message}`);
-  }
-  if (!data) {
-    throw new Error(`Lanes project "${input.id}" was not found or is not owned by the current user.`);
-  }
-
-  return mapRowToRecord(data);
+export async function deleteLanesProjectById(projectId: string): Promise<void> {
+  const client = getSupabaseClient();
+  const userId = await requireAuthenticatedUserId();
+  const { error } = await client.from('lanes_projects').delete()
+    .eq('user_id', userId).eq('local_project_id', projectId);
+  if (error) throw new Error(`Failed to delete Lanes cloud project: ${error.message}`);
 }
 
 export async function updateDawState(projectId: string, dawState: Json): Promise<DawProjectRecord> {
-  const client = getSupabaseClient();
-  const userId = await requireAuthenticatedUserId();
-  const now = new Date().toISOString();
-
-  const { data, error } = await client
-    .from('lanes_projects')
-    .update({
-      daw_state: dawState,
-      updated_at: now,
-    })
-    .eq('id', projectId)
-    .eq('user_id', userId)
-    .select('*')
-    .maybeSingle();
-
-  if (error) {
-    throw new Error(`Failed to update DAW state for project "${projectId}": ${error.message}`);
-  }
-  if (!data) {
-    throw new Error(`Lanes project "${projectId}" was not found or is not owned by the current user.`);
-  }
-
-  return mapRowToRecord(data);
+  const current = await getLanesProjectById(projectId);
+  if (!current) throw new Error(`Lanes cloud project "${projectId}" was not found or is not owned by the current user.`);
+  return saveLanesProject({ id: projectId, expectedRevision: current.revision,
+    projectName: current.projectName, dawState, midiData: current.midiData, createdAt: current.createdAt });
 }
 
 function mergeMidiPayloads(existing: Json | null, incoming: MidiPayload | Json): Json {
@@ -269,7 +218,7 @@ export async function receiveNoteLabMidi(input: AttachMidiInput): Promise<DawPro
       midi_data: nextMidiPayload,
       updated_at: now,
     })
-    .eq('id', input.projectId)
+    .eq('local_project_id', input.projectId)
     .eq('user_id', userId)
     .select('*')
     .maybeSingle();
