@@ -82,3 +82,8 @@ This section records the current shared Supabase account implementation. The Bet
 - CAM OS remains separate.
 - LANES DAW project persistence still uses IndexedDB in `src/lib/daw/persistence.ts`; the separate Supabase project helper in `src/lib/db.ts` is not yet wired into the DAW controller. Cloud project sync and audio asset transfer remain unfinished.
 - Account UI and session changes have been pushed; the new LANES CI workflow runs typecheck, lint and production build. Cloudflare runtime sign-in and cross-app session tests remain outstanding.
+
+
+## Shared Supabase security maintenance (2026-11-30)
+
+The shared project now has RLS policies for `lanes_projects` restricted to `authenticated`, with owner checks using `(SELECT auth.uid())`. The two SECURITY DEFINER helper functions are no longer directly executable by `anon` or `authenticated`. Shared NoteLab tables also had duplicate permissive policies consolidated and per-row auth checks optimized. Advisor verification found no remaining warning-level RLS init-plan or duplicate-policy findings. Leaked-password protection remains disabled in Auth settings and needs a dashboard change.
