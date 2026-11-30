@@ -16,7 +16,7 @@ LANES keeps its audio engine and source media local-first:
 ## Identity and row security
 
 - Shared Auth project: `adglpnjjavgohrriieme`.
-- Current shared identity members: LANES, NoteLab2 and CAM Studio.
+- NoteLab2 and CAM Studio use the shared Supabase Auth identity for app sign-in. LANES has a Supabase account control connected to the same project for cloud sync, but its main application gate/server session still uses Better Auth/Grok. LANES therefore has two account/session layers today; a single-session migration or identity bridge is not complete.
 - CAM OS is separate and must not be added to this Auth project.
 - `lanes_projects` is protected by RLS policies for authenticated users. Every row is owned by `user_id = auth.uid()`.
 - The browser uses `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or the legacy public anon key). No service-role key is used in the browser.
@@ -59,7 +59,7 @@ The schema changes are recorded in NoteLab2's shared Supabase migration history:
 
 ## Verification checklist
 
-1. Sign in with the same email/password used by NoteLab2 or CAM Studio.
+1. Sign into LANES's Supabase cloud account with the same email/password used by NoteLab2 or CAM Studio. Note that the main LANES app gate may still require its separate Better Auth/Grok session.
 2. Create/import a project and wait for local autosave.
 3. Confirm the Project bar reports **Cloud synced**.
 4. Open Projects and confirm the saved project is labelled Cloud.
