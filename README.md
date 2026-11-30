@@ -93,7 +93,7 @@ LANES now exposes a Supabase email/password account control in the top navigatio
 
 - Supabase project: `adglpnjjavgohrriieme`
 - Production origin: `https://lanes.uwon.workers.dev`
-- Required public build variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+- Required public build variables: `VITE_SUPABASE_URL` and either `VITE_SUPABASE_PUBLISHABLE_KEY` (recommended) or `VITE_SUPABASE_ANON_KEY`
 - Signup confirmation and password recovery return to the current LANES origin.
 
 Use the same email/password credentials in LANES, NoteLab2 and CAM Studio. These are shared user identities, not a cross-domain browser session: each domain maintains its own session and may require its own sign-in. CAM OS remains a separate identity boundary.
