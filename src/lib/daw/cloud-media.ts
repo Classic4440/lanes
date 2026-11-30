@@ -23,7 +23,7 @@ export async function uploadProjectAsset(
   const path = assetPath(userId, projectId, assetId);
   const { error } = await getSupabaseClient().storage.from(LANES_MEDIA_BUCKET).upload(path, blob, {
     cacheControl: "3600",
-    contentType: mime || blob.type || "application/octet-stream",
+    contentType: mime && mime !== "audio/*" ? mime : blob.type || "application/octet-stream",
     upsert: true,
   });
   if (error) throw new Error(`Could not upload "${assetId}" to private cloud storage: ${error.message}`);
