@@ -36,6 +36,7 @@ export interface LanesProjectUpdate {
 }
 
 export interface Database {
+  __InternalSupabase: { PostgrestVersion: "14.18" };
   public: {
     Tables: {
       lanes_projects: {
@@ -52,7 +53,7 @@ export interface Database {
   };
 }
 
-let browserClient: SupabaseClient | null = null;
+let browserClient: SupabaseClient<Database> | null = null;
 
 function resolveSupabaseConfig(): { url: string; apiKey: string } {
   const metaEnv =
@@ -82,10 +83,10 @@ function resolveSupabaseConfig(): { url: string; apiKey: string } {
   return { url: url.replace(/\/$/, ''), apiKey };
 }
 
-export function getSupabaseClient(): SupabaseClient {
+export function getSupabaseClient(): SupabaseClient<Database> {
   if (!browserClient) {
     const { url, apiKey } = resolveSupabaseConfig();
-    browserClient = createClient(url, apiKey, {
+    browserClient = createClient<Database>(url, apiKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
