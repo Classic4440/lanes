@@ -32,9 +32,9 @@ const BUILTIN_NOTELAB_ORIGINS = [
 function readEnvNoteLabOrigins(): string[] {
   const extra: string[] = [];
   try {
-    const env =
+    const env: Record<string, string | undefined> =
       typeof import.meta !== "undefined"
-        ? ((import.meta as ImportMeta & { env?: Record<string, string> }).env ?? {})
+        ? ((import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {})
         : {};
     const single = (env.VITE_NOTELAB_URL || "").trim();
     if (single) {
