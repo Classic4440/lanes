@@ -1,5 +1,5 @@
 import { Copy, Magnet, Plus, Scissors, Trash2, ZoomIn, ZoomOut } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Controller } from "@/lib/daw/controller";
 import * as ops from "@/lib/daw/ops";
@@ -87,7 +87,7 @@ export function Timeline({ controller }: { controller: Controller }) {
 
   // Latest values for event handlers / draw without re-binding.
   const live = useRef({ project, selection, rows, pxPerSec, viewW, totalH, peaksVersion: cs.peaksVersion });
-  useLayoutEffect(() => {
+  useEffect(() => {
     live.current = { project, selection, rows, pxPerSec, viewW, totalH, peaksVersion: cs.peaksVersion };
   }, [project, selection, rows, pxPerSec, viewW, totalH, cs.peaksVersion]);
 
