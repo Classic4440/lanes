@@ -54,6 +54,7 @@ The schema changes are recorded in NoteLab2's shared Supabase migration history:
 - No automatic conflict merge.
 - Cloud-only snapshots do not contain the original analysis arrays.
 - Browser storage remains required to decode and play local audio assets; restored files are downloaded into IndexedDB.
+- NoteLab2 now publishes MIDI exports and provides shared-library browsing/downloads; CAM Studio now stores cloud media in the shared library. LANES can restore its own project media and exposes shared-library helper functions, but a general-purpose shared-library browser/import UI is still pending.
 - The current cloud sync UI and account flow still require live testing on `https://lanes.uwon.workers.dev`.
 
 ## Verification checklist
