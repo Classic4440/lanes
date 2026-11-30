@@ -102,9 +102,13 @@ function resolveSupabaseConfig(): { url: string; apiKey: string } {
       ? (import.meta.env as Record<string, string | undefined>)
       : undefined;
 
+  // This is the shared CAM creative-app Supabase project. The URL is a public
+  // project identifier, not a credential, so keep a safe canonical fallback
+  // for Cloudflare Worker builds that only inject the public API key.
   const url =
     metaEnv?.VITE_SUPABASE_URL?.trim() ||
-    (typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_URL?.trim() : undefined);
+    (typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_URL?.trim() : undefined) ||
+    'https://adglpnjjavgohrriieme.supabase.co';
 
   const apiKey =
     metaEnv?.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
