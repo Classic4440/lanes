@@ -73,6 +73,8 @@ export class Controller {
   private peaks = new Map<string, Peaks>();
   private listeners = new Set<Listener>();
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  private cloudSyncTimer: ReturnType<typeof setTimeout> | null = null;
+  private cloudSyncQueue = new Set<string>();
   private saving: Promise<void> = Promise.resolve();
   private lastRevision = -1;
   private cloudRevisions = new Map<string, number>();
@@ -221,7 +223,32 @@ export class Controller {
     this.saveTimer = setTimeout(() => void this.saveNow(), 1200);
   }
 
-  /** Save the open project now (also called by autosave). */
+  /** Debounce cloud writes separately from fast local autosave to avoid excessive database traffic. */
+  private scheduleCloudSync(projectId: string): void {
+    this.cloudSyncQueue.add(projectId);
+    if (this.cloudSyncTimer) clearTimeout(this.cloudSyncTimer);
+    this.cloudSyncTimer = setTimeout(() => {
+      this.cloudSyncTimer = null;
+      void this.flushCloudSyncQueue();
+    }, 15_000);
+  }
+
+  private async flushCloudSyncQueue(): Promise<void> {
+    await this.saving;
+    const projectIds = [...this.cloudSyncQueue];
+    this.cloudSyncQueue.clear();
+    for (const projectId of projectIds) {
+      try {
+        const local = await db.loadProject(projectId);
+        if (local) await this.syncCloudSnapshot(local.project);
+      } catch (err) {
+        this.set({ cloudStatus: "error", cloudSyncError: err instanceof Error ? err.message : String(err) });
+      }
+    }
+    if (projectIds.length > 0) void this.refreshProjects();
+  }
+
+  /** Save one metadata-only cloud snapshot. Audio blobs remain in IndexedDB. */
   private async syncCloudSnapshot(project: Project): Promise<void> {
     const userId = await cloudDb.getOptionalAuthenticatedUserId();
     if (!userId) {
@@ -256,12 +283,7 @@ export class Controller {
         const at = await db.saveProject(project, this.state.analysis ?? undefined);
         this.store.markSaved(at);
         if (this.state.saveError) this.set({ saveError: null });
-        try {
-          await this.syncCloudSnapshot(project);
-        } catch (err) {
-          this.set({ cloudStatus: "error", cloudSyncError: err instanceof Error ? err.message : String(err) });
-        }
-        void this.refreshProjects();
+        this.scheduleCloudSync(project.id);
       } catch (err) {
         this.set({ saveError: err instanceof Error ? err.message : String(err) });
       }
@@ -274,6 +296,12 @@ export class Controller {
       const project = this.store.getState().project;
       if (!project) throw new Error("Open a project before syncing it.");
       await db.saveProject(project, this.state.analysis ?? undefined);
+      await this.refreshProjects();
+      const summary = this.state.projects.find((item) => item.id === project.id);
+      if (summary?.source === "cloud-newer") {
+        throw new Error("A newer cloud copy exists. Open that cloud copy first, or export your local project before replacing anything.");
+      }
+      this.cloudSyncQueue.delete(project.id);
       await this.syncCloudSnapshot(project);
       await this.refreshProjects();
     });
@@ -447,8 +475,17 @@ export class Controller {
 
   async deleteProject(id: string): Promise<void> {
     await this.run("Deleting project", async () => {
+      if (id.startsWith("cloud:")) {
+        const localId = id.slice("cloud:".length);
+        await cloudDb.deleteLanesProjectById(localId);
+        this.cloudRevisions.delete(localId);
+        this.cloudSyncQueue.delete(localId);
+        await this.refreshProjects();
+        return;
+      }
       const open = this.store.getState().project?.id === id;
       await db.deleteProject(id);
+      this.cloudSyncQueue.delete(id);
       if (open) {
         this.engine.stop();
         this.store.close();
