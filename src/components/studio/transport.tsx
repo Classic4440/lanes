@@ -35,7 +35,9 @@ export function Transport({
   onDownbeat: () => void;
 }) {
   const [bpmText, setBpmText] = useState(String(project.bpm));
-  useEffect(() => setBpmText(String(project.bpm)), [project.bpm]);
+  useEffect(() => {
+    queueMicrotask(() => setBpmText(String(project.bpm)));
+  }, [project.bpm]);
   const progress = duration > 0 ? currentTime / duration : 0;
   const commitBpm = () => {
     const v = Number(bpmText);
