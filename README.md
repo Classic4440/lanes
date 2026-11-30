@@ -85,3 +85,10 @@ node --experimental-strip-types scripts/analyze-file.ts song.mp3
 - Pointed developers to camOS README as the main ecosystem entry point
 - Corrected SYSTEM_MAP to the real 4-repo set
 - Explicitly marked `camleinad-public` as archived / wrong target
+
+
+## CAM ecosystem identity status
+
+The production origin is `https://lanes.uwon.workers.dev`. LANES currently uses its own Better Auth deployment and Grok identity broker; it does **not** yet share the Supabase Auth user/session used by NoteLab2 and CAM Studio. The owner intends to unify the three creative applications, while CAM OS (`https://camos.uwon.workers.dev`) remains a separate central operating-system identity boundary.
+
+Do not add LANES to the shared Supabase Auth redirect allow-list or claim shared login until the planned LANES authentication migration is implemented and validated. See [docs/SYSTEM_MAP.md](docs/SYSTEM_MAP.md).
