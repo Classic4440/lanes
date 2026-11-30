@@ -47,8 +47,19 @@ export function SharedLibraryDialog({
       const file = new File([result.blob], result.record.file_name, {
         type: result.record.mime_type || result.blob.type || "application/octet-stream",
       });
-      onImportFile(file);
-      onClose();
+      if (result.record.mime_type.startsWith("audio/")) {
+        onImportFile(file);
+        onClose();
+      } else {
+        const url = URL.createObjectURL(file);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = file.name;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -58,7 +69,7 @@ export function SharedLibraryDialog({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="shared-library-heading">
-      <section className="surface flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border p-5 shadow-2xl">
+      <section className="flex max-h-[82vh] bg-card w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="shared-library-heading" className="text-base font-semibold">Shared creative library</h2>
