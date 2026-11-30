@@ -1,6 +1,6 @@
 # CAM Ecosystem — System Map
 
-**Last updated:** 2026-11-25  
+**Last updated:** 2026-11-30  
 **Canonical copy lives in NoteLab2:** https://github.com/Classic4440/NoteLab2/blob/main/docs/SYSTEM_MAP.md
 
 This is a mirror for convenience inside the lanes repo.
@@ -56,14 +56,14 @@ Production origins confirmed by the owner:
 - CAM Studio: `https://camstudio.uwon.workers.dev`
 - CAM OS: `https://camos.uwon.workers.dev`
 
-**Current implementation is not yet a shared Supabase login.** LANES currently runs its own Better Auth server at same-origin `/api/auth/*`, backed by its configured database and federated through the Grok auth broker. Its sessions are app-origin cookies; it does not currently consume the shared Supabase Auth session used by NoteLab2 and CAM Studio.
+LANES now exposes a Supabase email/password account control backed by the same Supabase Auth project as NoteLab2 and CAM Studio. The legacy Better Auth/Grok layer remains for platform gate identity and connector access; it is not the shared creative-app account identity.
 
 The owner's intended identity boundary is:
 - NoteLab2 + CAM Studio: shared Supabase Auth project `adglpnjjavgohrriieme`.
 - LANES: now joins that shared identity for account sign-in. Its IndexedDB DAW persistence is still local-only; the separate Supabase project helper has not yet been connected to the controller autosave path.
 - CAM OS: separate central operating-system identity and session boundary. Never add `https://camos.uwon.workers.dev` to the creative apps' shared Supabase Auth redirect allow-list or share its privileged session material.
 
-The shared Supabase Auth redirect allow-list should not include LANES until the LANES auth migration is ready. LANES's current OAuth callback/trusted-origin configuration belongs to its own Better Auth deployment and must be configured separately.
+The shared Supabase Auth redirect allow-list must include LANES, NoteLab2 and CAM Studio. LANES confirmation and recovery redirects target its own origin. CAM OS must remain excluded.
 
 New NoteLab2 accounts use real email addresses and can share credentials with LANES and CAM Studio. Legacy username-derived accounts (`<username>@notelab.com`) still need a deliberate migration/linking process.
 
