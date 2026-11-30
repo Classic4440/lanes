@@ -1,12 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
-import { AudioWaveform, CloudUpload, Download, FilePlus2, FolderOpen, Redo2, Save, Undo2 } from "lucide-react";
+import { AudioWaveform, CloudUpload, Download, FilePlus2, FolderOpen, Library, Redo2, Save, Undo2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Controller } from "@/lib/daw/controller";
 import { sendToEditor } from "@/lib/editor/handoff";
 import { formatSaved, useControllerState, useProjectState } from "./use-studio";
 
-export function ProjectBar({ controller, onOpen }: { controller: Controller; onOpen: () => void }) {
+export function ProjectBar({ controller, onOpen, onOpenShared }: { controller: Controller; onOpen: () => void; onOpenShared: () => void }) {
   const ps = useProjectState(controller);
   const cs = useControllerState(controller);
   const project = ps.project!;
