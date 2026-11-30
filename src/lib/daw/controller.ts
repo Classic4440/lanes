@@ -16,6 +16,7 @@ import * as ops from "./ops.ts";
 import { computePeaks, type Peaks } from "./peaks.ts";
 import * as db from "./persistence.ts";
 import * as cloudDb from "../db.ts";
+import { downloadProjectAsset, uploadProjectAsset } from "./cloud-media.ts";
 import { parseProject, serializeProject } from "./serialize.ts";
 import { ProjectStore } from "./store.ts";
 import { getTimelineEngine, type TimelineEngine } from "./timeline-engine.ts";
@@ -47,6 +48,8 @@ export interface ControllerState {
   cloudStatus: "signed-out" | "syncing" | "synced" | "error";
   cloudSyncError: string | null;
   cloudSyncedAt: number | null;
+  cloudMediaStatus: "idle" | "uploading" | "downloading" | "complete" | "error";
+  cloudMediaProgress: { completed: number; total: number } | null;
 }
 
 export interface RebuildScores {
@@ -94,6 +97,8 @@ export class Controller {
     cloudStatus: "signed-out",
     cloudSyncError: null,
     cloudSyncedAt: null,
+    cloudMediaStatus: "idle",
+    cloudMediaProgress: null,
   };
 
   constructor() {
@@ -331,6 +336,88 @@ export class Controller {
       }
     });
     return this.saving;
+  }
+
+  async syncProjectMedia(): Promise<void> {
+    await this.run("Uploading project media", async (progress) => {
+      const project = this.store.getState().project;
+      if (!project) throw new Error("Open a project before uploading its media.");
+      const userId = await cloudDb.getOptionalAuthenticatedUserId();
+      if (!userId) throw new Error("Sign in to your shared creative-app account before uploading media.");
+      await this.refreshProjects();
+      const summary = this.state.projects.find((item) => item.id === project.id);
+      if (summary?.source === "cloud-newer") {
+        throw new Error("A newer cloud copy exists. Open that copy before uploading media.");
+      }
+      await this.syncCloudSnapshot(project);
+      const assets = Object.values(project.assets);
+      const localAssets: Array<{ id: string; name: string; mime: string; blob: Blob }> = [];
+      for (const asset of assets) {
+        const blob = await db.loadAsset(project.id, asset.id);
+        if (blob) localAssets.push({ id: asset.id, name: asset.name, mime: asset.mime, blob });
+      }
+      if (localAssets.length === 0) {
+        throw new Error("No local audio assets are available. Relink or import the original audio before uploading media.");
+      }
+      this.set({ cloudMediaStatus: "uploading", cloudMediaProgress: { completed: 0, total: localAssets.length } });
+      try {
+        for (let index = 0; index < localAssets.length; index += 1) {
+          const asset = localAssets[index]!;
+          await uploadProjectAsset(userId, project.id, asset.id, asset.blob, asset.mime);
+          const completed = index + 1;
+          this.set({ cloudMediaProgress: { completed, total: localAssets.length } });
+          progress((completed / localAssets.length) * 100, `Uploading ${asset.name}`);
+        }
+        this.set({ cloudMediaStatus: "complete", cloudMediaProgress: { completed: localAssets.length, total: localAssets.length } });
+      } catch (err) {
+        this.set({ cloudMediaStatus: "error" });
+        throw err;
+      }
+    });
+  }
+
+  async downloadMissingProjectMedia(): Promise<void> {
+    await this.run("Downloading project media", async (progress) => {
+      const project = this.store.getState().project;
+      if (!project) throw new Error("Open a cloud project before downloading its media.");
+      const userId = await cloudDb.getOptionalAuthenticatedUserId();
+      if (!userId) throw new Error("Sign in to your shared creative-app account before downloading media.");
+      const missing = [...this.state.missing];
+      if (missing.length === 0) {
+        this.set({ cloudMediaStatus: "complete", cloudMediaProgress: { completed: 0, total: 0 } });
+        return;
+      }
+      this.set({ cloudMediaStatus: "downloading", cloudMediaProgress: { completed: 0, total: missing.length } });
+      let completed = 0;
+      try {
+        for (const item of missing) {
+          const asset = project.assets[item.id];
+          if (!asset) {
+            completed += 1;
+            continue;
+          }
+          const blob = await downloadProjectAsset(userId, project.id, asset.id);
+          if (blob) {
+            const file = new File([blob], asset.name, { type: asset.mime || blob.type || "application/octet-stream" });
+            const buffer = await this.decode(file);
+            await this.registerBuffer(project.id, asset, buffer, file);
+            this.set({ missing: this.state.missing.filter((entry) => entry.id !== asset.id) });
+          }
+          completed += 1;
+          this.set({ cloudMediaProgress: { completed, total: missing.length } });
+          progress((completed / missing.length) * 100, `Downloading ${asset.name}`);
+        }
+        const remaining = this.state.missing.length;
+        this.set({
+          cloudMediaStatus: remaining === 0 ? "complete" : "error",
+          cloudMediaProgress: { completed, total: missing.length },
+        });
+        if (remaining > 0) throw new Error(`${remaining} media file(s) were not found in cloud storage. Relink those originals manually.`);
+      } catch (err) {
+        this.set({ cloudMediaStatus: "error" });
+        throw err;
+      }
+    });
   }
 
   async syncCurrentProject(): Promise<void> {
