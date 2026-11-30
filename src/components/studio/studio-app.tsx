@@ -13,6 +13,7 @@ import { AnalysisSide } from "./analysis-side";
 import { IdleScreen } from "./idle-screen";
 import { ProjectBar } from "./project-bar";
 import { ProjectsDialog } from "./projects-dialog";
+import { SharedLibraryDialog } from "./shared-library-dialog";
 import { Spectrum } from "./spectrum";
 import { Timeline } from "./timeline";
 import { Transport } from "./transport";
@@ -87,6 +88,7 @@ export function StudioApp() {
   const ps = useProjectState(controller);
   const { time, playing } = usePlayhead(controller);
   const [dialog, setDialog] = useState(false);
+  const [sharedLibraryOpen, setSharedLibraryOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [waitingForNoteLab, setWaitingForNoteLab] = useState(false);
   const dragDepth = useRef(0);
@@ -317,6 +319,7 @@ export function StudioApp() {
         </div>
       ) : null}
       <ProjectsDialog controller={controller} open={dialog} onClose={() => setDialog(false)} />
+      <SharedLibraryDialog open={sharedLibraryOpen} onClose={() => setSharedLibraryOpen(false)} onImportFile={(file) => onFiles([file])} />
     </div>
   );
 
@@ -401,7 +404,7 @@ export function StudioApp() {
   const duration = projectEnd(project);
   return root(
     <>
-      <ProjectBar controller={controller} onOpen={() => setDialog(true)} />
+      <ProjectBar controller={controller} onOpen={() => setDialog(true)} onOpenShared={() => setSharedLibraryOpen(true)} />
       {banners}
       <div className="flex items-stretch border-b border-border">
         <div className="min-w-0 flex-1">
