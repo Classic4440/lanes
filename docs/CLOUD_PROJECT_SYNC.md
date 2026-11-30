@@ -20,6 +20,10 @@ LANES keeps its audio engine and source media local-first:
 - CAM OS is separate and must not be added to this Auth project.
 - `lanes_projects` is protected by RLS policies for authenticated users. Every row is owned by `user_id = auth.uid()`.
 - The browser uses `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or the legacy public anon key). No service-role key is used in the browser.
+- The Cloudflare runtime secret `SUPABASE_SERVICE_ROLE_KEY` is a backend-only credential. It must never be exposed through a `VITE_*` variable or imported by browser modules. The current LANES Supabase data paths use the signed-in user's browser client and RLS; the repository does not currently initialize a service-role Supabase client.
+- The designated LANES Supabase administrator is `camallmayrecords@gmail.com`. Its authorization claim is stored in Supabase Auth `app_metadata.app_role = 'admin'` (server-managed, not user-editable metadata).
+- Admin RLS policies grant that role full CRUD over `lanes_projects`, LANES rows in `creative_shared_assets` (`source_app = 'lanes'`), and objects in `creative-shared-assets` whose path segment identifies the `lanes` app. Other apps' shared assets and unrelated Supabase tables remain outside this grant.
+- LANES also has a separate Better Auth/Grok application session. The Supabase administrator claim applies to the shared Supabase cloud-account identity and its RLS-protected LANES cloud resources; it does not automatically elevate the separate Better Auth session or create an admin dashboard.
 
 ## Stable local identity and conflict control
 
