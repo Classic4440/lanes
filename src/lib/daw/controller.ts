@@ -296,6 +296,8 @@ export class Controller {
       const project = this.store.getState().project;
       if (!project) throw new Error("Open a project before syncing it.");
       await db.saveProject(project, this.state.analysis ?? undefined);
+      const userId = await cloudDb.getOptionalAuthenticatedUserId();
+      if (!userId) throw new Error("Sign in to your shared creative-app account before syncing to cloud.");
       await this.refreshProjects();
       const summary = this.state.projects.find((item) => item.id === project.id);
       if (summary?.source === "cloud-newer") {
