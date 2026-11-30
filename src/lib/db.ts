@@ -149,10 +149,15 @@ export async function saveLanesProject(input: SaveLanesProjectInput): Promise<Da
   if (input.expectedRevision !== undefined && input.expectedRevision !== currentRevision) {
     throw new Error('Cloud conflict: this project changed on another device. Load the cloud copy or export your local project before overwriting it.');
   }
-  const { data, error } = await client.from('lanes_projects').update({
-    project_name: name, daw_state: input.dawState ?? {}, midi_data: input.midiData ?? null,
-    updated_at: new Date().toISOString(), revision: currentRevision + 1,
-  }).eq('id', current.id).eq('user_id', userId).eq('revision', currentRevision).select('*').maybeSingle();
+  const update: LanesProjectUpdate = {
+    project_name: name,
+    updated_at: new Date().toISOString(),
+    revision: currentRevision + 1,
+  };
+  if (input.dawState !== undefined) update.daw_state = input.dawState;
+  if (input.midiData !== undefined) update.midi_data = input.midiData;
+  const { data, error } = await client.from('lanes_projects').update(update)
+    .eq('id', current.id).eq('user_id', userId).eq('revision', currentRevision).select('*').maybeSingle();
   if (error) throw new Error(`Failed to save Lanes cloud project: ${error.message}`);
   if (!data) throw new Error('Cloud conflict: another device saved this project first. Refresh before trying again.');
   return mapRowToRecord(data as LanesProjectRow);
