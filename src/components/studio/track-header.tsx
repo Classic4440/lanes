@@ -13,7 +13,9 @@ export function TrackHeader({ track, height, controller }: { track: Track; heigh
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(track.name);
 
-  useEffect(() => setName(track.name), [track.name]);
+  useEffect(() => {
+    queueMicrotask(() => setName(track.name));
+  }, [track.name]);
 
   useEffect(() => {
     if (track.kind !== "audio" && track.kind !== "midi") return;
