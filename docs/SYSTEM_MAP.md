@@ -68,3 +68,17 @@ The shared Supabase Auth redirect allow-list should not include LANES until the 
 NoteLab2 currently uses username-derived synthetic emails (`<username>@notelab.com`), which also needs a deliberate identity contract before it can be considered equivalent to CAM Studio's email/password account flow.
 
 This section records verified code architecture and the owner's target. No LANES auth runtime code was changed in this documentation update.
+
+
+## Shared creative-app identity — implementation status (2026-11-30)
+
+- LANES now has an email/password account control backed by the shared Supabase Auth project `adglpnjjavgohrriieme`.
+- Production origin: `https://lanes.uwon.workers.dev`.
+- Required Cloudflare Pages/Workers build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Both are public browser configuration; never place a service-role/secret key in a Vite variable.
+- Sign-up writes a username to Supabase user metadata and explicitly redirects confirmation to `window.location.origin`. Password recovery also redirects to the current origin.
+- The account control uses Supabase Auth session state; the existing `lanes_projects` data helper verifies the current Supabase user with `auth.getUser()` and scopes reads/writes by that user id.
+- The Better Auth/Grok integration remains for platform gate identity and connector access. It is not the identity used by the shared Supabase project table.
+- This provides the same Supabase user identity and credentials across LANES, NoteLab2 and CAM Studio, but not a shared browser cookie/session across the three origins.
+- CAM OS remains separate.
+- LANES DAW project persistence still uses IndexedDB in `src/lib/daw/persistence.ts`; the separate Supabase project helper in `src/lib/db.ts` is not yet wired into the DAW controller. Cloud project sync and audio asset transfer remain unfinished.
+- Account UI and session changes have been pushed; the new LANES CI workflow runs typecheck, lint and production build. Cloudflare runtime sign-in and cross-app session tests remain outstanding.
