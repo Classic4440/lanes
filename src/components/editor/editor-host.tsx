@@ -26,9 +26,24 @@ export function EditorHost() {
   const booted = useRef(false);
 
   // The iframe is client-only: rendering it during SSR would let `load` fire before hydration.
-  useEffect(() => setMounted(true), []);
   useEffect(() => {
-    if (active) setOpened(true);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setMounted(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setOpened(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [active]);
 
   useEffect(() => {
