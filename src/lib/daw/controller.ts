@@ -398,7 +398,7 @@ export class Controller {
           }
           const blob = await downloadProjectAsset(userId, project.id, asset.id);
           if (blob) {
-            const file = new File([blob], asset.name, { type: asset.mime || blob.type || "application/octet-stream" });
+            const file = new File([blob], asset.name, { type: asset.mime && asset.mime !== "audio/*" ? asset.mime : blob.type || "application/octet-stream" });
             const buffer = await this.decode(file);
             await this.registerBuffer(project.id, asset, buffer, file);
             this.set({ missing: this.state.missing.filter((entry) => entry.id !== asset.id) });
