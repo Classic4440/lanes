@@ -40,6 +40,36 @@ export interface LanesProjectUpdate {
   updated_at?: string;
 }
 
+export interface CreativeSharedAssetRow {
+  id: string;
+  owner_id: string;
+  source_app: "lanes" | "notelab" | "camstudio";
+  project_id: string | null;
+  storage_path: string;
+  file_name: string;
+  mime_type: string;
+  byte_size: number;
+  sha256: string | null;
+  metadata: Json;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreativeSharedAssetInsert {
+  id?: string;
+  owner_id: string;
+  source_app: "lanes" | "notelab" | "camstudio";
+  project_id?: string | null;
+  storage_path: string;
+  file_name: string;
+  mime_type: string;
+  byte_size: number;
+  sha256?: string | null;
+  metadata?: Json;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface Database {
   __InternalSupabase: { PostgrestVersion: "14.18" };
   public: {
@@ -48,6 +78,12 @@ export interface Database {
         Row: LanesProjectRow;
         Insert: LanesProjectInsert;
         Update: LanesProjectUpdate;
+        Relationships: [];
+      };
+      creative_shared_assets: {
+        Row: CreativeSharedAssetRow;
+        Insert: CreativeSharedAssetInsert;
+        Update: Partial<Omit<CreativeSharedAssetInsert, "owner_id" | "source_app" | "storage_path">>;
         Relationships: [];
       };
     };
