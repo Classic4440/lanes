@@ -87,3 +87,8 @@ This section records the current shared Supabase account implementation. The Bet
 ## Shared Supabase security maintenance (2026-11-30)
 
 The shared project now has RLS policies for `lanes_projects` restricted to `authenticated`, with owner checks using `(SELECT auth.uid())`. The two SECURITY DEFINER helper functions are no longer directly executable by `anon` or `authenticated`. Shared NoteLab tables also had duplicate permissive policies consolidated and per-row auth checks optimized. Advisor verification found no remaining warning-level RLS init-plan or duplicate-policy findings. Leaked-password protection remains disabled in Auth settings and needs a dashboard change.
+
+
+## Cross-app asset storage foundation (2026-11-30)
+
+A private Supabase Storage bucket `creative-shared-assets` and metadata table `public.creative_shared_assets` now exist in the shared project. The bucket is private, 150 MiB per object, and its object policies restrict all operations to the authenticated user's UUID folder. The metadata table records `source_app`, optional project ID, path, file metadata and checksum under owner-only RLS. This allows the three creative apps to reference the same user's assets without sharing session tokens. App upload/download adapters are not yet wired; this is infrastructure, not a live file-transfer UI.
