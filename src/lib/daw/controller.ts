@@ -16,7 +16,7 @@ import * as ops from "./ops.ts";
 import { computePeaks, type Peaks } from "./peaks.ts";
 import * as db from "./persistence.ts";
 import * as cloudDb from "../db.ts";
-import { downloadProjectAsset, uploadProjectAsset } from "./cloud-media.ts";
+import { downloadProjectAsset, removeProjectAssets, uploadProjectAsset } from "./cloud-media.ts";
 import { parseProject, serializeProject } from "./serialize.ts";
 import { ProjectStore } from "./store.ts";
 import { getTimelineEngine, type TimelineEngine } from "./timeline-engine.ts";
@@ -614,6 +614,14 @@ export class Controller {
     await this.run("Deleting project", async () => {
       if (id.startsWith("cloud:")) {
         const localId = id.slice("cloud:".length);
+        const remote = await cloudDb.getLanesProjectById(localId);
+        const userId = await cloudDb.getOptionalAuthenticatedUserId();
+        if (remote && userId) {
+          const raw = remote.dawState && typeof remote.dawState === "object" ? remote.dawState as Record<string, unknown> : {};
+          const assets = Array.isArray(raw.assets) ? raw.assets : [];
+          const assetIds = assets.map((asset) => asset && typeof asset === "object" ? (asset as { id?: unknown }).id : null).filter((assetId) => typeof assetId === "string") as string[];
+          await removeProjectAssets(userId, localId, assetIds);
+        }
         await cloudDb.deleteLanesProjectById(localId);
         this.cloudRevisions.delete(localId);
         this.cloudSyncQueue.delete(localId);
