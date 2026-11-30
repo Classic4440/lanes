@@ -282,10 +282,17 @@ export class Controller {
       throw new Error("The signed-in account changed before this cloud save completed. The local project was preserved.");
     }
     if (this.cloudUserId !== userId) {
-      this.cloudRevisions.clear();
-      this.cloudSyncQueue.clear();
-      this.cloudSyncOwners.clear();
+      if (this.cloudUserId !== null) {
+        this.cloudRevisions.clear();
+        this.cloudSyncQueue.clear();
+        this.cloudSyncOwners.clear();
+        if (this.cloudSyncTimer) clearTimeout(this.cloudSyncTimer);
+        this.cloudSyncTimer = null;
+        this.cloudUserId = userId;
+        throw new Error("The signed-in account changed. Refresh cloud projects and explicitly sync this local project.");
+      }
       this.cloudUserId = userId;
+      this.cloudRevisions.clear();
     }
     this.set({ cloudStatus: "syncing", cloudSyncError: null });
     const snapshot = JSON.parse(serializeProject(project)) as cloudDb.Json;
