@@ -151,7 +151,7 @@ export function AccountControl() {
               </div>
               <button type="button" aria-label="Close account dialog" className="text-muted-foreground hover:text-foreground" onClick={() => setOpen(false)}>✕</button>
             </div>
-            {session ? (
+            {session && mode !== "update-password" ? (
               <div className="space-y-4">
                 <div className="rounded-lg border border-border bg-background p-3">
                   <p className="text-xs text-muted-foreground">Signed in as</p>
