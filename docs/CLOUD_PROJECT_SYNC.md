@@ -1,0 +1,63 @@
+# LANES cloud project snapshots
+
+**Status:** implementation pushed; CI and live-browser verification pending.
+
+## What syncs
+
+LANES keeps its audio engine and source media local-first:
+
+- IndexedDB remains the source of truth for local project state, analysis cache, original audio blobs, and waveform peaks.
+- When a user is signed into the shared creative-app Supabase Auth project, LANES mirrors a versioned project manifest to `public.lanes_projects`.
+- The manifest contains the versioned project JSON: project settings, tracks, clips, asset descriptors, markers, and MIDI/event clip data.
+- Analysis arrays and original audio bytes are not uploaded in this phase.
+- A project restored on another device can load its arrangement and metadata, but its audio assets must be relinked or imported on that device.
+
+## Identity and row security
+
+- Shared Auth project: `adglpnjjavgohrriieme`.
+- Current shared identity members: LANES, NoteLab2 and CAM Studio.
+- CAM OS is separate and must not be added to this Auth project.
+- `lanes_projects` is protected by RLS policies for authenticated users. Every row is owned by `user_id = auth.uid()`.
+- The browser uses `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or the legacy public anon key). No service-role key is used in the browser.
+
+## Stable local identity and conflict control
+
+The table's database primary key remains a UUID. `local_project_id` stores the stable LANES IndexedDB project id and is unique per user. This allows the same local project to map to one cloud snapshot across devices.
+
+`revision` is an optimistic concurrency token. Updates read the current revision, compare it with the last revision observed by the client, then update with a revision predicate and increment. A stale client receives a conflict instead of silently overwriting a newer cloud snapshot.
+
+The schema changes are recorded in NoteLab2's shared Supabase migration history:
+- `20261130190000_lanes_project_local_id.sql`
+- `20261130191500_lanes_cloud_revision.sql`
+
+## Runtime behavior
+
+- Local autosave continues to run independently.
+- If signed in, successful local autosaves also attempt to sync the manifest.
+- Cloud errors never invalidate a successful local save; the UI reports cloud sync failure separately.
+- The Projects dialog can list cloud-only snapshots. Opening one stores its manifest locally and reports missing audio assets through the existing relink workflow.
+- The Project bar has an explicit **Sync cloud** action for syncing an unchanged project after signing in.
+- If another device has saved a newer revision, LANES blocks the write and asks the user to load the cloud copy or export the local project first.
+
+## Known limitations
+
+- No audio/media upload or download yet.
+- No background cross-device merge.
+- No automatic conflict merge.
+- Cloud-only snapshots do not contain the original analysis arrays.
+- Browser storage remains required to decode and play local audio assets.
+- The current cloud sync UI and account flow still require live testing on `https://lanes.uwon.workers.dev`.
+
+## Verification checklist
+
+1. Sign in with the same email/password used by NoteLab2 or CAM Studio.
+2. Create/import a project and wait for local autosave.
+3. Confirm the Project bar reports **Cloud synced**.
+4. Open Projects and confirm the saved project is labelled Cloud.
+5. Open LANES in a second browser/device with the same account; confirm the cloud-only snapshot appears.
+6. Open it and confirm the project structure loads while missing audio assets are listed.
+7. Relink the original audio and confirm playback.
+8. Edit the same project on two devices; save from device A, then attempt save from stale device B. Confirm B receives a conflict and does not overwrite A.
+9. Sign out and confirm local projects remain usable and cloud snapshots are not listed.
+
+CI success does not substitute for this live-browser verification.
