@@ -10,8 +10,8 @@ LANES keeps its audio engine and source media local-first:
 - When a user is signed into the shared creative-app Supabase Auth project, LANES mirrors a versioned project manifest to `public.lanes_projects`.
 - The manifest contains the versioned project JSON: project settings, tracks, clips, asset descriptors, markers, and MIDI/event clip data.
 - Explicit media upload stores the audio in the shared private `creative-shared-assets` bucket and registers metadata in `creative_shared_assets` with `source_app = 'lanes'` and the local project ID.
-- Analysis arrays and original audio bytes are not uploaded in this phase.
-- A project restored on another device can load its arrangement and metadata, but its audio assets must be relinked or imported on that device.
+- Analysis arrays and waveform caches remain local. Original audio bytes are copied to cloud storage only when the user explicitly confirms **Upload media**.
+- A project restored on another device can load its arrangement and metadata. Audio assets previously uploaded can be restored with **Download from cloud**; assets never uploaded must be relinked or imported.
 
 ## Identity and row security
 
@@ -39,8 +39,9 @@ The schema changes are recorded in NoteLab2's shared Supabase migration history:
 
 - Local autosave continues to run independently.
 - If signed in, successful local autosaves also attempt to sync the manifest.
+- Audio uploads/downloads are explicit user actions with a confirmation showing estimated bytes; they never happen automatically in the background.
 - Cloud errors never invalidate a successful local save; the UI reports cloud sync failure separately.
-- The Projects dialog can list cloud-only snapshots. Opening one stores its manifest locally and reports missing audio assets through the existing relink workflow.
+- The Projects dialog can list cloud-only snapshots. Opening one stores its manifest locally and reports missing audio assets; previously uploaded files can be restored using **Download from cloud**.
 - The Project bar has an explicit **Sync cloud** action for syncing an unchanged project after signing in.
 - If another device has saved a newer revision, LANES blocks the write and asks the user to load the cloud copy or export the local project first.
 
