@@ -8,14 +8,19 @@ type PGliteGlobal = typeof globalThis & {
 
 const globalDb = globalThis as PGliteGlobal;
 
-/** Shared embedded database used only by the Better Auth live-preview fallback. */
-export function getPglite(): PGlite {
+function getPgliteInstance(): PGlite {
   globalDb.__lanesAuthPglite__ ??= new PGlite();
   return globalDb.__lanesAuthPglite__;
 }
 
 /** Apply the checked-in Better Auth schema once per preview process. */
 export function ensurePgliteReady(): Promise<void> {
-  globalDb.__lanesAuthPgliteReady__ ??= getPglite().exec(authSchema).then(() => undefined);
+  globalDb.__lanesAuthPgliteReady__ ??= getPgliteInstance().exec(authSchema).then(() => undefined);
   return globalDb.__lanesAuthPgliteReady__;
+}
+
+/** Resolve the shared embedded database only after its auth schema is ready. */
+export async function getPglite(): Promise<PGlite> {
+  await ensurePgliteReady();
+  return getPgliteInstance();
 }
