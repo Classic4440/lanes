@@ -198,39 +198,21 @@ function mergeMidiPayloads(existing: Json | null, incoming: MidiPayload | Json):
 }
 
 export async function receiveNoteLabMidi(input: AttachMidiInput): Promise<DawProjectRecord> {
-  const client = getSupabaseClient();
-  const userId = await requireAuthenticatedUserId();
-  const now = new Date().toISOString();
-
-  let nextMidiPayload: Json = input.midiData as Json;
-
-  if (input.mergeNotes) {
-    const current = await getLanesProjectById(input.projectId);
-    if (!current) {
-      throw new Error(`Lanes project "${input.projectId}" was not found or is not owned by the current user.`);
-    }
-    nextMidiPayload = mergeMidiPayloads(current.midiData, input.midiData as Json);
-  }
-
-  const { data, error } = await client
-    .from('lanes_projects')
-    .update({
-      midi_data: nextMidiPayload,
-      updated_at: now,
-    })
-    .eq('local_project_id', input.projectId)
-    .eq('user_id', userId)
-    .select('*')
-    .maybeSingle();
-
-  if (error) {
-    throw new Error(`Failed to attach NoteLab MIDI data to project "${input.projectId}": ${error.message}`);
-  }
-  if (!data) {
+  const current = await getLanesProjectById(input.projectId);
+  if (!current) {
     throw new Error(`Lanes project "${input.projectId}" was not found or is not owned by the current user.`);
   }
-
-  return mapRowToRecord(data);
+  const nextMidiPayload = input.mergeNotes
+    ? mergeMidiPayloads(current.midiData, input.midiData as Json)
+    : input.midiData as Json;
+  return saveLanesProject({
+    id: input.projectId,
+    expectedRevision: current.revision,
+    projectName: current.projectName,
+    dawState: current.dawState,
+    midiData: nextMidiPayload,
+    createdAt: current.createdAt,
+  });
 }
 
 export async function clearProjectMidiData(projectId: string): Promise<DawProjectRecord> {
