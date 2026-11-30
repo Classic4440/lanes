@@ -20,7 +20,7 @@ import { useControllerState, usePlayhead, useProjectState } from "./use-studio";
 
 /** Built-in origins always allowed for the NoteLab → Lanes postMessage handshake. */
 const BUILTIN_NOTELAB_ORIGINS = [
-  "https://notelab2.uwon.workers.dev",
+  "https://notelab.uwon.workers.dev",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "http://localhost:4173",
