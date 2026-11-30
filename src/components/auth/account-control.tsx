@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,7 @@ export function AccountControl() {
     };
   }, []);
 
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
@@ -118,7 +118,7 @@ export function AccountControl() {
 
   return (
     <>
-      <Button type="button" size="sm" variant="ghost" className="ml-auto h-7" disabled={!ready} onClick={() => setOpen(true)}>
+      <Button type="button" size="sm" variant="ghost" className="h-7" disabled={!ready} onClick={() => setOpen(true)}>
         {session?.user.email ?? (ready ? "Sign in" : "Account…")}
       </Button>
       {message && !open ? <span className="sr-only" role="status">{message}</span> : null}
