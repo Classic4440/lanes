@@ -106,7 +106,11 @@ export function StudioApp() {
     let cancelled = false;
     let messageHandler: ((event: MessageEvent) => void) | null = null;
     const importMidiPending = new URLSearchParams(window.location.search).get("importMidi") === "pending";
-    if (importMidiPending) setWaitingForNoteLab(true);
+    if (importMidiPending) {
+      queueMicrotask(() => {
+        if (!cancelled) setWaitingForNoteLab(true);
+      });
+    }
     const initialization = controller.init({ restoreLastProject: !importMidiPending });
 
     if (importMidiPending && !midiImportStarted.current) {
