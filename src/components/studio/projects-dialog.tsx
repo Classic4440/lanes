@@ -51,7 +51,11 @@ export function ProjectsDialog({ controller, open, onClose }: { controller: Cont
                 aria-label={`Delete ${p.name}`}
                 className="text-muted-foreground hover:text-destructive"
                 onClick={() => {
-                  if (window.confirm(`Delete "${p.name}" and its audio from this browser? This cannot be undone.`)) void controller.deleteProject(p.id);
+                  const cloudOnly = p.id.startsWith("cloud:");
+                  const prompt = cloudOnly
+                    ? `Delete the cloud snapshot for "${p.name}"? The local browser copy and audio files will remain.`
+                    : `Delete "${p.name}" and its audio from this browser? Any cloud snapshot will remain available.`;
+                  if (window.confirm(prompt)) void controller.deleteProject(p.id);
                 }}
               >
                 <Trash2 className="size-4" />
