@@ -349,16 +349,23 @@ export class Controller {
       if (summary?.source === "cloud-newer") {
         throw new Error("A newer cloud copy exists. Open that copy before uploading media.");
       }
-      await this.syncCloudSnapshot(project);
       const assets = Object.values(project.assets);
+      if (assets.length === 0) {
+        await this.syncCloudSnapshot(project);
+        this.set({ cloudMediaStatus: "complete", cloudMediaProgress: { completed: 0, total: 0 } });
+        return;
+      }
       const localAssets: Array<{ id: string; name: string; mime: string; blob: Blob }> = [];
+      const missingLocal: string[] = [];
       for (const asset of assets) {
         const blob = await db.loadAsset(project.id, asset.id);
         if (blob) localAssets.push({ id: asset.id, name: asset.name, mime: asset.mime, blob });
+        else missingLocal.push(asset.name);
       }
-      if (localAssets.length === 0) {
-        throw new Error("No local audio assets are available. Relink or import the original audio before uploading media.");
+      if (missingLocal.length > 0) {
+        throw new Error(`Cannot upload media: ${missingLocal.length} local audio file(s) are missing. Relink ${missingLocal.slice(0, 3).join(", ")} before uploading.`);
       }
+      await this.syncCloudSnapshot(project);
       this.set({ cloudMediaStatus: "uploading", cloudMediaProgress: { completed: 0, total: localAssets.length } });
       try {
         for (let index = 0; index < localAssets.length; index += 1) {
@@ -618,8 +625,12 @@ export class Controller {
         const userId = await cloudDb.getOptionalAuthenticatedUserId();
         if (remote && userId) {
           const raw = remote.dawState && typeof remote.dawState === "object" ? remote.dawState as Record<string, unknown> : {};
-          const assets = Array.isArray(raw.assets) ? raw.assets : [];
-          const assetIds = assets.map((asset) => asset && typeof asset === "object" ? (asset as { id?: unknown }).id : null).filter((assetId) => typeof assetId === "string") as string[];
+          const rawAssets = raw.assets;
+          const assetIds = rawAssets && typeof rawAssets === "object" && !Array.isArray(rawAssets)
+            ? Object.keys(rawAssets)
+            : Array.isArray(rawAssets)
+              ? rawAssets.map((asset) => asset && typeof asset === "object" ? (asset as { id?: unknown }).id : null).filter((assetId) => typeof assetId === "string") as string[]
+              : [];
           await removeProjectAssets(userId, localId, assetIds);
         }
         await cloudDb.deleteLanesProjectById(localId);
