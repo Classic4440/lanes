@@ -174,14 +174,16 @@ export class Controller {
       const merged: db.ProjectSummary[] = local.map((p) => {
         const cloud = remoteById.get(p.id);
         if (!cloud) return { ...p, source: "local" as const };
-        const cloudNewer = Date.parse(cloud.updatedAt) > p.updatedAt;
-        return { ...p, source: cloudNewer ? "cloud-newer" as const : "both" as const };
+        const delta = Date.parse(cloud.updatedAt) - p.updatedAt;
+        const cloudNewer = delta > 5_000;
+        const localNewer = delta < -5_000;
+        return { ...p, source: cloudNewer ? "cloud-newer" as const : localNewer ? "local" as const : "both" as const };
       });
       const localIds = new Set(local.map((p) => p.id));
       for (const p of remote) {
         if (localIds.has(p.id)) {
           const localProject = local.find((x) => x.id === p.id);
-          if (localProject && Date.parse(p.updatedAt) <= localProject.updatedAt) continue;
+          if (localProject && Date.parse(p.updatedAt) <= localProject.updatedAt + 5_000) continue;
         }
         const raw = p.dawState && typeof p.dawState === "object" ? p.dawState as Record<string, unknown> : {};
         const project = raw.project && typeof raw.project === "object" ? raw.project as Record<string, unknown> : {};
