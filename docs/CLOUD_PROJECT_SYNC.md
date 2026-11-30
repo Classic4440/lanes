@@ -27,8 +27,8 @@ The table's database primary key remains a UUID. `local_project_id` stores the s
 `revision` is an optimistic concurrency token. Updates read the current revision, compare it with the last revision observed by the client, then update with a revision predicate and increment. A stale client receives a conflict instead of silently overwriting a newer cloud snapshot.
 
 The schema changes are recorded in NoteLab2's shared Supabase migration history:
-- `20261130190000_lanes_project_local_id.sql`
-- `20261130191500_lanes_cloud_revision.sql`
+- `20261130154141_lanes_project_local_id.sql`
+- `20261130154223_lanes_cloud_revision.sql`
 
 ## Runtime behavior
 
