@@ -62,8 +62,14 @@ export function useRefetchWhenConnectorReady(
   useEffect(() => {
     if (!waiting) return;
     if (!isFramed()) {
-      setNotEmbedded(true);
-      return () => setNotEmbedded(false);
+      let cancelled = false;
+      queueMicrotask(() => {
+        if (!cancelled) setNotEmbedded(true);
+      });
+      return () => {
+        cancelled = true;
+        setNotEmbedded(false);
+      };
     }
     let cancelled = false;
     let refetching = false;
