@@ -10,6 +10,8 @@ export type Json =
 
 export interface LanesProjectRow {
   id: string;
+  local_project_id: string | null;
+  revision: number;
   user_id: string;
   project_name: string;
   daw_state: Json;
@@ -20,6 +22,8 @@ export interface LanesProjectRow {
 
 export interface LanesProjectInsert {
   id?: string;
+  local_project_id?: string | null;
+  revision?: number;
   user_id: string;
   project_name: string;
   daw_state?: Json;
