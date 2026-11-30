@@ -80,7 +80,6 @@ export class Controller {
   private saving: Promise<void> = Promise.resolve();
   private lastRevision = -1;
   private cloudRevisions = new Map<string, number>();
-  private cloudUserId: string | null = null;
   private state: ControllerState = {
     ready: false,
     busy: null,
@@ -185,15 +184,6 @@ export class Controller {
         this.set({ projects: local.map((p) => ({ ...p, source: "local" })), cloudStatus: "signed-out", cloudSyncError: null });
         return;
       }
-      if (this.cloudUserId !== userId) {
-        if (this.cloudUserId !== null) {
-          this.cloudSyncQueue.clear();
-          if (this.cloudSyncTimer) clearTimeout(this.cloudSyncTimer);
-          this.cloudSyncTimer = null;
-        }
-        this.cloudUserId = userId;
-        this.cloudRevisions.clear();
-      }
       const remote = await cloudDb.listUserLanesProjects();
       const remoteById = new Map(remote.map((p) => [p.id, p]));
       this.cloudRevisions.clear();
@@ -251,6 +241,9 @@ export class Controller {
 
   /** Debounce cloud writes separately from fast local autosave to avoid excessive database traffic. */
   private scheduleCloudSync(projectId: string): void {
+    const ownerId = this.cloudUserId;
+    if (!ownerId) return;
+    this.cloudSyncOwners.set(projectId, ownerId);
     this.cloudSyncQueue.add(projectId);
     if (this.cloudSyncTimer) clearTimeout(this.cloudSyncTimer);
     this.cloudSyncTimer = setTimeout(() => {
@@ -340,6 +333,7 @@ export class Controller {
       const project = this.store.getState().project ?? initialProject;
       await this.refreshProjects();
       this.cloudSyncQueue.delete(project.id);
+      this.cloudSyncOwners.delete(project.id);
       if (this.cloudSyncQueue.size === 0 && this.cloudSyncTimer) {
         clearTimeout(this.cloudSyncTimer);
         this.cloudSyncTimer = null;
@@ -526,12 +520,14 @@ export class Controller {
         await cloudDb.deleteLanesProjectById(localId);
         this.cloudRevisions.delete(localId);
         this.cloudSyncQueue.delete(localId);
+        this.cloudSyncOwners.delete(localId);
         await this.refreshProjects();
         return;
       }
       const open = this.store.getState().project?.id === id;
       await db.deleteProject(id);
       this.cloudSyncQueue.delete(id);
+      this.cloudSyncOwners.delete(id);
       if (open) {
         this.engine.stop();
         this.store.close();
