@@ -54,7 +54,7 @@ export interface Database {
 
 let browserClient: SupabaseClient<Database> | null = null;
 
-function resolveSupabaseConfig(): { url: string; anonKey: string } {
+function resolveSupabaseConfig(): { url: string; apiKey: string } {
   const metaEnv =
     typeof import.meta !== 'undefined' && import.meta.env
       ? (import.meta.env as Record<string, string | undefined>)
@@ -64,24 +64,28 @@ function resolveSupabaseConfig(): { url: string; anonKey: string } {
     metaEnv?.VITE_SUPABASE_URL?.trim() ||
     (typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_URL?.trim() : undefined);
 
-  const anonKey =
+  const apiKey =
+    metaEnv?.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
     metaEnv?.VITE_SUPABASE_ANON_KEY?.trim() ||
-    (typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_ANON_KEY?.trim() : undefined);
+    (typeof process !== 'undefined'
+      ? process.env?.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+        process.env?.VITE_SUPABASE_ANON_KEY?.trim()
+      : undefined);
 
   if (!url) {
     throw new Error('Missing VITE_SUPABASE_URL environment variable for Lanes Supabase client.');
   }
-  if (!anonKey) {
-    throw new Error('Missing VITE_SUPABASE_ANON_KEY environment variable for Lanes Supabase client.');
+  if (!apiKey) {
+    throw new Error('Set VITE_SUPABASE_PUBLISHABLE_KEY (recommended) or VITE_SUPABASE_ANON_KEY for the LANES Supabase client.');
   }
 
-  return { url: url.replace(/\/$/, ''), anonKey };
+  return { url: url.replace(/\/$/, ''), apiKey };
 }
 
 export function getSupabaseClient(): SupabaseClient<Database> {
   if (!browserClient) {
-    const { url, anonKey } = resolveSupabaseConfig();
-    browserClient = createClient<Database>(url, anonKey, {
+    const { url, apiKey } = resolveSupabaseConfig();
+    browserClient = createClient<Database>(url, apiKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
