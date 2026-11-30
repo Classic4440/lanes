@@ -44,8 +44,12 @@ export function AccountControl() {
       });
       unsubscribe = () => data.subscription.unsubscribe();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Supabase account configuration is missing.");
-      setReady(true);
+      const message = cause instanceof Error ? cause.message : "Supabase account configuration is missing.";
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setError(message);
+        setReady(true);
+      });
     }
     return () => {
       active = false;
