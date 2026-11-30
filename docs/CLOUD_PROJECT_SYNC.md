@@ -1,6 +1,6 @@
 # LANES cloud project snapshots
 
-**Status:** implementation pushed; CI and live-browser verification pending.
+**Status:** project snapshot sync and explicit private-media upload/download implementation pushed; CI and live-browser verification pending.
 
 ## What syncs
 
@@ -41,11 +41,13 @@ The schema changes are recorded in NoteLab2's shared Supabase migration history:
 
 ## Known limitations
 
-- No audio/media upload or download yet.
+- Original audio/media is uploaded only through the explicit **Upload media** action; autosave never uploads large binaries.
+- Missing audio can be restored with **Download from cloud**; media is stored in the private `lanes-project-assets` bucket.
+- Each asset is capped at 150 MB. Storage and bandwidth remain subject to the Supabase project's plan quotas.
 - No background cross-device merge.
 - No automatic conflict merge.
 - Cloud-only snapshots do not contain the original analysis arrays.
-- Browser storage remains required to decode and play local audio assets.
+- Browser storage remains required to decode and play local audio assets; restored files are downloaded into IndexedDB.
 - The current cloud sync UI and account flow still require live testing on `https://lanes.uwon.workers.dev`.
 
 ## Verification checklist
@@ -56,8 +58,10 @@ The schema changes are recorded in NoteLab2's shared Supabase migration history:
 4. Open Projects and confirm the saved project is labelled Cloud.
 5. Open LANES in a second browser/device with the same account; confirm the cloud-only snapshot appears.
 6. Open it and confirm the project structure loads while missing audio assets are listed.
-7. Relink the original audio and confirm playback.
+7. Use **Download from cloud** and confirm the audio assets are restored to IndexedDB; manually relink any assets that were never uploaded.
 8. Edit the same project on two devices; save from device A, then attempt save from stale device B. Confirm B receives a conflict and does not overwrite A.
 9. Sign out and confirm local projects remain usable and cloud snapshots are not listed.
+10. Confirm the `lanes-project-assets` bucket is private and each storage policy restricts the first path segment to `auth.uid()`.
+11. Delete a cloud-only project and confirm its stored media objects are removed.
 
 CI success does not substitute for this live-browser verification.
