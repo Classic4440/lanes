@@ -49,7 +49,7 @@ function drawWaveform(
   totalW: number,
   h: number,
   color: string,
-  duration: number,
+  _duration: number,
 ): void {
   const n = min.length;
   const mid = y + h / 2;
@@ -96,7 +96,10 @@ export function Arrangement({
   const playheadRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
   const timeRef = useRef(currentTime);
-  timeRef.current = currentTime;
+
+  useEffect(() => {
+    timeRef.current = currentTime;
+  }, [currentTime]);
 
   const width = Math.max(640, analysis.duration * pxPerSec + 48);
   const height = arrangementHeight();
