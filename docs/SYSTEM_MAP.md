@@ -81,7 +81,7 @@ This section records the current shared Supabase account implementation. The Bet
 - This provides the same Supabase user identity and credentials across LANES, NoteLab2 and CAM Studio, but not a shared browser cookie/session across the three origins.
 - CAM OS remains separate.
 - LANES DAW project persistence still uses IndexedDB in `src/lib/daw/persistence.ts`; the separate Supabase project helper in `src/lib/db.ts` is not yet wired into the DAW controller. Cloud project sync and audio asset transfer remain unfinished.
-- Account UI, session handling, cloud manifest autosave, remote project listing/opening, and optimistic revision checks have been pushed. CI and Cloudflare runtime sign-in/cross-device verification remain outstanding. See [CLOUD_PROJECT_SYNC.md](CLOUD_PROJECT_SYNC.md).
+- Account UI, session handling, cloud manifest autosave, remote project listing/opening, optimistic revision checks, and project media upload/restore have been pushed. CI and Cloudflare runtime sign-in/cross-device verification remain outstanding. See [CLOUD_PROJECT_SYNC.md](CLOUD_PROJECT_SYNC.md).
 
 
 ## Shared Supabase security maintenance (2026-11-30)
