@@ -3,7 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 
-type Mode = "sign-in" | "sign-up" | "reset";
+type Mode = "sign-in" | "sign-up" | "reset" | "update-password";
 
 export function AccountControl() {
   const [session, setSession] = useState<Session | null>(null);
@@ -32,8 +32,15 @@ export function AccountControl() {
         setError(cause instanceof Error ? cause.message : "Could not load account session.");
         setReady(true);
       });
-      const { data } = client.auth.onAuthStateChange((_event, nextSession) => {
-        if (active) setSession(nextSession);
+      const { data } = client.auth.onAuthStateChange((event, nextSession) => {
+        if (!active) return;
+        setSession(nextSession);
+        if (event === "PASSWORD_RECOVERY") {
+          setMode("update-password");
+          setOpen(true);
+          setMessage("Choose a new password for your shared creative-app account.");
+          setError("");
+        }
       });
       unsubscribe = () => data.subscription.unsubscribe();
     } catch (cause) {
@@ -86,13 +93,21 @@ export function AccountControl() {
           setMessage("Account created and signed in.");
           setOpen(false);
         }
-      } else {
+      } else if (mode === "reset") {
         const { error: authError } = await client.auth.resetPasswordForEmail(normalizedEmail, {
           redirectTo: window.location.origin,
         });
         if (authError) throw authError;
         setMessage("Password recovery instructions have been sent if that account exists.");
         setMode("sign-in");
+      } else {
+        if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
+        const { error: authError } = await client.auth.updateUser({ password });
+        if (authError) throw authError;
+        setMessage("Password updated successfully.");
+        setPassword("");
+        setMode("sign-in");
+        setOpen(false);
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Authentication failed.");
@@ -142,11 +157,15 @@ export function AccountControl() {
               </div>
             ) : (
               <form className="space-y-3" onSubmit={(event) => void submit(event)}>
-                <div className="flex gap-2 border-b border-border pb-3">
-                  <button type="button" className={mode === "sign-in" ? "text-sm font-semibold text-foreground" : "text-sm text-muted-foreground"} onClick={() => { setMode("sign-in"); setError(""); setMessage(""); }}>Sign in</button>
-                  <button type="button" className={mode === "sign-up" ? "text-sm font-semibold text-foreground" : "text-sm text-muted-foreground"} onClick={() => { setMode("sign-up"); setError(""); setMessage(""); }}>Create account</button>
-                  <button type="button" className={mode === "reset" ? "ml-auto text-sm font-semibold text-foreground" : "ml-auto text-sm text-muted-foreground"} onClick={() => { setMode("reset"); setError(""); setMessage(""); }}>Reset password</button>
-                </div>
+                {mode === "update-password" ? (
+                  <p className="border-b border-border pb-3 text-sm font-medium">Set a new password</p>
+                ) : (
+                  <div className="flex gap-2 border-b border-border pb-3">
+                    <button type="button" className={mode === "sign-in" ? "text-sm font-semibold text-foreground" : "text-sm text-muted-foreground"} onClick={() => { setMode("sign-in"); setError(""); setMessage(""); }}>Sign in</button>
+                    <button type="button" className={mode === "sign-up" ? "text-sm font-semibold text-foreground" : "text-sm text-muted-foreground"} onClick={() => { setMode("sign-up"); setError(""); setMessage(""); }}>Create account</button>
+                    <button type="button" className={mode === "reset" ? "ml-auto text-sm font-semibold text-foreground" : "ml-auto text-sm text-muted-foreground"} onClick={() => { setMode("reset"); setError(""); setMessage(""); }}>Reset password</button>
+                  </div>
+                )}
                 {mode === "sign-up" ? (
                   <label className="block space-y-1 text-sm">
                     <span>Username</span>
@@ -159,13 +178,13 @@ export function AccountControl() {
                 </label>
                 {mode !== "reset" ? (
                   <label className="block space-y-1 text-sm">
-                    <span>Password</span>
+                    <span>{mode === "update-password" ? "New password" : "Password"}</span>
                     <input required type="password" minLength={8} autoComplete={mode === "sign-up" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="h-10 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-primary" />
                   </label>
                 ) : null}
                 {error ? <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-sm text-destructive">{error}</p> : null}
                 {message ? <p role="status" className="rounded-md border border-border p-2 text-sm">{message}</p> : null}
-                <Button type="submit" className="w-full" disabled={busy}>{busy ? "Please wait…" : mode === "sign-in" ? "Sign in" : mode === "sign-up" ? "Create account" : "Send recovery email"}</Button>
+                <Button type="submit" className="w-full" disabled={busy}>{busy ? "Please wait…" : mode === "sign-in" ? "Sign in" : mode === "sign-up" ? "Create account" : mode === "reset" ? "Send recovery email" : "Update password"}</Button>
                 <p className="text-xs leading-relaxed text-muted-foreground">Your LANES session is separate from sessions on other domains. Use the same email and password across the creative apps; CAM OS remains separate.</p>
               </form>
             )}
