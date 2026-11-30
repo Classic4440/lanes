@@ -92,3 +92,19 @@ node --experimental-strip-types scripts/analyze-file.ts song.mp3
 The production origin is `https://lanes.uwon.workers.dev`. LANES currently uses its own Better Auth deployment and Grok identity broker; it does **not** yet share the Supabase Auth user/session used by NoteLab2 and CAM Studio. The owner intends to unify the three creative applications, while CAM OS (`https://camos.uwon.workers.dev`) remains a separate central operating-system identity boundary.
 
 Do not add LANES to the shared Supabase Auth redirect allow-list or claim shared login until the planned LANES authentication migration is implemented and validated. See [docs/SYSTEM_MAP.md](docs/SYSTEM_MAP.md).
+
+
+## Shared creative-app account
+
+LANES now exposes a Supabase email/password account control in the top navigation. It uses the same Supabase Auth project as NoteLab2 and CAM Studio:
+
+- Supabase project: `adglpnjjavgohrriieme`
+- Production origin: `https://lanes.uwon.workers.dev`
+- Required public build variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+- Signup confirmation and password recovery return to the current LANES origin.
+
+Use the same email/password credentials in LANES, NoteLab2 and CAM Studio. These are shared user identities, not a cross-domain browser session: each domain maintains its own session and may require its own sign-in. CAM OS remains a separate identity boundary.
+
+The legacy Better Auth/Grok gate integration remains in the codebase for platform gate and connector flows. It is not the account identity used by the shared `lanes_projects` Supabase table. Project data ownership must use the verified Supabase Auth user ID, never a Better Auth/Grok ID or a client-supplied owner ID.
+
+The Supabase account control does not yet imply that the IndexedDB DAW project store is cloud-synced. Cloud project persistence and audio asset transfer are separate follow-up work.
