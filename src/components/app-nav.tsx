@@ -3,6 +3,7 @@ import { AudioWaveform, Layers, ListPlus, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { AccountControl } from "@/components/auth/account-control";
 import { isEditorPath } from "@/components/editor/paths";
 import { editorHasAudio, exportEditorFile, getEditorWindow } from "@/lib/editor/bridge";
 import { sendToStudio, type StudioIntake } from "@/lib/editor/handoff";
@@ -50,8 +51,9 @@ export function AppNav() {
           Editor
         </Link>
       </nav>
+      <div className="ml-auto flex items-center gap-1">
       {onEditor ? (
-        <div className="ml-auto flex items-center gap-1">
+        <>
           <Button
             type="button"
             size="sm"
@@ -76,8 +78,10 @@ export function AppNav() {
             <ListPlus />
             Add as track
           </Button>
-        </div>
+        </>
       ) : null}
+        <AccountControl />
+      </div>
     </header>
   );
 }
