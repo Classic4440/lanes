@@ -4,6 +4,10 @@ import { Button } from "@/components/ui/button";
 import { downloadSharedCreativeAsset, listSharedCreativeAssets } from "@/lib/daw/cloud-media";
 import type { CreativeSharedAssetRow } from "@/lib/supabase";
 
+function isImportableAudio(asset: CreativeSharedAssetRow): boolean {
+  return asset.mime_type.startsWith("audio/") || /\.(wav|mp3|flac|ogg|m4a|aac|mid|midi)$/i.test(asset.file_name);
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -47,7 +51,7 @@ export function SharedLibraryDialog({
       const file = new File([result.blob], result.record.file_name, {
         type: result.record.mime_type || result.blob.type || "application/octet-stream",
       });
-      if (result.record.mime_type.startsWith("audio/")) {
+      if (isImportableAudio(result.record)) {
         onImportFile(file);
         onClose();
       } else {
@@ -91,7 +95,7 @@ export function SharedLibraryDialog({
               </div>
               <Button type="button" size="sm" variant="secondary" disabled={busyId !== null} onClick={() => void importAsset(asset)}>
                 {busyId === asset.id ? <LoaderCircle className="size-4 animate-spin" /> : asset.mime_type.startsWith("audio/") ? <FolderOpen className="size-4" /> : <Download className="size-4" />}
-                {asset.mime_type.startsWith("audio/") ? "Import" : "Download"}
+                {isImportableAudio(asset) ? "Import" : "Download"}
               </Button>
             </div>
           ))}
