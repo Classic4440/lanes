@@ -31,12 +31,19 @@ export function SharedLibraryDialog({
   useEffect(() => {
     if (!open) return;
     let active = true;
-    setLoading(true);
-    setError(null);
-    listSharedCreativeAssets()
-      .then((rows) => { if (active) setAssets(rows); })
-      .catch((err) => { if (active) setError(err instanceof Error ? err.message : String(err)); })
-      .finally(() => { if (active) setLoading(false); });
+    void Promise.resolve().then(async () => {
+      if (!active) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const rows = await listSharedCreativeAssets();
+        if (active) setAssets(rows);
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        if (active) setLoading(false);
+      }
+    });
     return () => { active = false; };
   }, [open]);
 
