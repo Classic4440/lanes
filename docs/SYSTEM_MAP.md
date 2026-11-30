@@ -46,3 +46,25 @@ Worker name in Nitro (`vite.config.ts` → `cloudflare.wrangler.name`) is **`lan
 - `lz-string` is required for the NoteLab payload.
 
 See the full document in NoteLab2 for security rules and Supabase notes.
+
+
+## Shared authentication boundary (2026-11-30)
+
+Production origins confirmed by the owner:
+- LANES: `https://lanes.uwon.workers.dev`
+- NoteLab2: `https://notelab.uwon.workers.dev`
+- CAM Studio: `https://camstudio.uwon.workers.dev`
+- CAM OS: `https://camos.uwon.workers.dev`
+
+**Current implementation is not yet a shared Supabase login.** LANES currently runs its own Better Auth server at same-origin `/api/auth/*`, backed by its configured database and federated through the Grok auth broker. Its sessions are app-origin cookies; it does not currently consume the shared Supabase Auth session used by NoteLab2 and CAM Studio.
+
+The owner's intended identity boundary is:
+- NoteLab2 + CAM Studio: shared Supabase Auth project `adglpnjjavgohrriieme`.
+- LANES: intended to join that shared identity, but migration is not implemented. Do not claim it is shared until its Better Auth session, user IDs, data ownership, and server-side authorization are deliberately migrated or bridged.
+- CAM OS: separate central operating-system identity and session boundary. Never add `https://camos.uwon.workers.dev` to the creative apps' shared Supabase Auth redirect allow-list or share its privileged session material.
+
+The shared Supabase Auth redirect allow-list should not include LANES until the LANES auth migration is ready. LANES's current OAuth callback/trusted-origin configuration belongs to its own Better Auth deployment and must be configured separately.
+
+NoteLab2 currently uses username-derived synthetic emails (`<username>@notelab.com`), which also needs a deliberate identity contract before it can be considered equivalent to CAM Studio's email/password account flow.
+
+This section records verified code architecture and the owner's target. No LANES auth runtime code was changed in this documentation update.
