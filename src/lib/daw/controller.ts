@@ -15,6 +15,7 @@ import { renderProject } from "./mixer-graph.ts";
 import * as ops from "./ops.ts";
 import { computePeaks, type Peaks } from "./peaks.ts";
 import * as db from "./persistence.ts";
+import * as cloudDb from "../db.ts";
 import { parseProject, serializeProject } from "./serialize.ts";
 import { ProjectStore } from "./store.ts";
 import { getTimelineEngine, type TimelineEngine } from "./timeline-engine.ts";
@@ -43,6 +44,9 @@ export interface ControllerState {
   match: RebuildScores | null;
   projects: db.ProjectSummary[];
   saveError: string | null;
+  cloudStatus: "signed-out" | "syncing" | "synced" | "error";
+  cloudSyncError: string | null;
+  cloudSyncedAt: number | null;
 }
 
 export interface RebuildScores {
@@ -71,6 +75,7 @@ export class Controller {
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private saving: Promise<void> = Promise.resolve();
   private lastRevision = -1;
+  private cloudRevisions = new Map<string, number>();
   private state: ControllerState = {
     ready: false,
     busy: null,
@@ -82,6 +87,9 @@ export class Controller {
     match: null,
     projects: [],
     saveError: null,
+    cloudStatus: "signed-out",
+    cloudSyncError: null,
+    cloudSyncedAt: null,
   };
 
   constructor() {
@@ -145,10 +153,64 @@ export class Controller {
   }
 
   async refreshProjects(): Promise<void> {
+    let local: db.ProjectSummary[] = [];
     try {
-      this.set({ projects: await db.listProjects() });
+      local = await db.listProjects();
     } catch (err) {
       this.set({ projects: [], saveError: err instanceof Error ? err.message : String(err) });
+      return;
+    }
+
+    try {
+      const userId = await cloudDb.getOptionalAuthenticatedUserId();
+      if (!userId) {
+        this.set({ projects: local.map((p) => ({ ...p, source: "local" })), cloudStatus: "signed-out" });
+        return;
+      }
+      const remote = await cloudDb.listUserLanesProjects();
+      const remoteById = new Map(remote.map((p) => [p.id, p]));
+      for (const p of remote) this.cloudRevisions.set(p.id, p.revision);
+
+      const merged = local.map((p) => {
+        const cloud = remoteById.get(p.id);
+        if (!cloud) return { ...p, source: "local" as const };
+        const cloudNewer = Date.parse(cloud.updatedAt) > p.updatedAt;
+        return { ...p, source: cloudNewer ? "cloud-newer" as const : "both" as const };
+      });
+      const localIds = new Set(local.map((p) => p.id));
+      for (const p of remote) {
+        if (localIds.has(p.id)) {
+          const localProject = local.find((x) => x.id === p.id);
+          if (localProject && Date.parse(p.updatedAt) <= localProject.updatedAt) continue;
+        }
+        const raw = p.dawState && typeof p.dawState === "object" ? p.dawState as Record<string, unknown> : {};
+        const project = raw.project && typeof raw.project === "object" ? raw.project as Record<string, unknown> : {};
+        const tracks = Array.isArray(raw.tracks) ? raw.tracks.length : 0;
+        const assets = Array.isArray(raw.assets) ? raw.assets.length : 0;
+        const duration = Array.isArray(raw.tracks)
+          ? (raw.tracks as Array<{ clips?: Array<{ start?: number; duration?: number }> }>).reduce(
+              (max, track) => Math.max(max, ...(track.clips ?? []).map((clip) => Number(clip.start ?? 0) + Number(clip.duration ?? 0))),
+              0,
+            )
+          : 0;
+        merged.push({
+          id: `cloud:${p.id}`,
+          name: p.projectName || String(project.name ?? "Untitled project"),
+          createdAt: Date.parse(p.createdAt),
+          updatedAt: Date.parse(p.updatedAt),
+          duration,
+          tracks,
+          source: localIds.has(p.id) ? "cloud-newer" : "cloud",
+        });
+        void assets;
+      }
+      this.set({ projects: merged.sort((a, b) => b.updatedAt - a.updatedAt), cloudStatus: "synced", cloudSyncError: null });
+    } catch (err) {
+      this.set({
+        projects: local.map((p) => ({ ...p, source: "local" })),
+        cloudStatus: "error",
+        cloudSyncError: err instanceof Error ? err.message : String(err),
+      });
     }
   }
 
@@ -160,6 +222,28 @@ export class Controller {
   }
 
   /** Save the open project now (also called by autosave). */
+  private async syncCloudSnapshot(project: Project): Promise<void> {
+    const userId = await cloudDb.getOptionalAuthenticatedUserId();
+    if (!userId) {
+      this.set({ cloudStatus: "signed-out", cloudSyncError: null });
+      return;
+    }
+    this.set({ cloudStatus: "syncing", cloudSyncError: null });
+    const snapshot = JSON.parse(serializeProject(project)) as cloudDb.Json;
+    const size = new TextEncoder().encode(JSON.stringify(snapshot)).byteLength;
+    if (size > 250_000) throw new Error("This project manifest exceeds the 250 KB cloud snapshot limit. Keep large media local and remove oversized embedded data.");
+    const expectedRevision = this.cloudRevisions.has(project.id) ? this.cloudRevisions.get(project.id)! : null;
+    const saved = await cloudDb.saveLanesProject({
+      id: project.id,
+      expectedRevision,
+      createdAt: new Date(project.createdAt).toISOString(),
+      projectName: project.name,
+      dawState: snapshot,
+    });
+    this.cloudRevisions.set(project.id, saved.revision);
+    this.set({ cloudStatus: "synced", cloudSyncError: null, cloudSyncedAt: Date.parse(saved.updatedAt) });
+  }
+
   saveNow(): Promise<void> {
     if (this.saveTimer) {
       clearTimeout(this.saveTimer);
@@ -172,6 +256,11 @@ export class Controller {
         const at = await db.saveProject(project, this.state.analysis ?? undefined);
         this.store.markSaved(at);
         if (this.state.saveError) this.set({ saveError: null });
+        try {
+          await this.syncCloudSnapshot(project);
+        } catch (err) {
+          this.set({ cloudStatus: "error", cloudSyncError: err instanceof Error ? err.message : String(err) });
+        }
         void this.refreshProjects();
       } catch (err) {
         this.set({ saveError: err instanceof Error ? err.message : String(err) });
@@ -180,9 +269,24 @@ export class Controller {
     return this.saving;
   }
 
+  async syncCurrentProject(): Promise<void> {
+    await this.run("Syncing cloud snapshot", async () => {
+      const project = this.store.getState().project;
+      if (!project) throw new Error("Open a project before syncing it.");
+      await db.saveProject(project, this.state.analysis ?? undefined);
+      await this.syncCloudSnapshot(project);
+      await this.refreshProjects();
+    });
+  }
+
   private async persistNew(project: Project, analysis: AnalysisResult | null): Promise<void> {
     const at = await db.saveProject(project, analysis ?? undefined);
     this.store.open(project, { savedAt: at });
+    try {
+      await this.syncCloudSnapshot(project);
+    } catch (err) {
+      this.set({ cloudStatus: "error", cloudSyncError: err instanceof Error ? err.message : String(err) });
+    }
     await this.refreshProjects();
   }
 
@@ -301,7 +405,19 @@ export class Controller {
   async openProject(id: string, quiet = false): Promise<void> {
     const work = async () => {
       await this.flush();
-      const loaded = await db.loadProject(id);
+      let loaded: { project: Project; analysis: unknown } | null = null;
+      if (id.startsWith("cloud:")) {
+        const localId = id.slice("cloud:".length);
+        const remote = await cloudDb.getLanesProjectById(localId);
+        if (!remote) throw new Error("That cloud project no longer exists or is not owned by this account.");
+        const parsed = parseProject(JSON.stringify(remote.dawState));
+        const project = { ...parsed.project, id: remote.id, updatedAt: Date.parse(remote.updatedAt) };
+        const at = await db.saveProject(project, parsed.analysis);
+        loaded = { project: { ...project, updatedAt: at }, analysis: parsed.analysis };
+        this.cloudRevisions.set(remote.id, remote.revision);
+      } else {
+        loaded = await db.loadProject(id);
+      }
       if (!loaded) throw new Error("That project no longer exists.");
       const { project } = loaded;
       this.resetRuntime(project.id);
@@ -355,6 +471,11 @@ export class Controller {
       await db.copyProjectData(cur.id, copy, this.state.analysis ?? undefined);
       this.store.open(copy, { savedAt: Date.now() });
       db.setLastProjectId(copy.id);
+      try {
+        await this.syncCloudSnapshot(copy);
+      } catch (err) {
+        this.set({ cloudStatus: "error", cloudSyncError: err instanceof Error ? err.message : String(err) });
+      }
       await this.refreshProjects();
     });
   }
