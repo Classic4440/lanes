@@ -9,6 +9,7 @@ LANES keeps its audio engine and source media local-first:
 - IndexedDB remains the source of truth for local project state, analysis cache, original audio blobs, and waveform peaks.
 - When a user is signed into the shared creative-app Supabase Auth project, LANES mirrors a versioned project manifest to `public.lanes_projects`.
 - The manifest contains the versioned project JSON: project settings, tracks, clips, asset descriptors, markers, and MIDI/event clip data.
+- Explicit media upload stores the audio in the shared private `creative-shared-assets` bucket and registers metadata in `creative_shared_assets` with `source_app = 'lanes'` and the local project ID.
 - Analysis arrays and original audio bytes are not uploaded in this phase.
 - A project restored on another device can load its arrangement and metadata, but its audio assets must be relinked or imported on that device.
 
@@ -22,13 +23,17 @@ LANES keeps its audio engine and source media local-first:
 
 ## Stable local identity and conflict control
 
-The table's database primary key remains a UUID. `local_project_id` stores the stable LANES IndexedDB project id and is unique per user. This allows the same local project to map to one cloud snapshot across devices.
+The `creative_shared_assets` table records the owner, source application, project ID, storage path, file name, MIME type, byte size, optional SHA-256 and app metadata. The `creative-shared-assets` bucket is private, and Storage RLS restricts paths to the authenticated user's UUID folder.
+
+The `lanes_projects` table's database primary key remains a UUID. `local_project_id` stores the stable LANES IndexedDB project id and is unique per user. This allows the same local project to map to one cloud snapshot across devices.
 
 `revision` is an optimistic concurrency token. Updates read the current revision, compare it with the last revision observed by the client, then update with a revision predicate and increment. A stale client receives a conflict instead of silently overwriting a newer cloud snapshot.
 
 The schema changes are recorded in NoteLab2's shared Supabase migration history:
 - `20261130154141_lanes_project_local_id.sql`
 - `20261130154223_lanes_cloud_revision.sql`
+- `20261130155355_create_private_cross_app_asset_library.sql`
+- `20261130155515_restrict_shared_asset_metadata_grants.sql`
 
 ## Runtime behavior
 
@@ -42,7 +47,7 @@ The schema changes are recorded in NoteLab2's shared Supabase migration history:
 ## Known limitations
 
 - Original audio/media is uploaded only through the explicit **Upload media** action; autosave never uploads large binaries.
-- Missing audio can be restored with **Download from cloud**; media is stored in the private `lanes-project-assets` bucket.
+- Missing audio can be restored with **Download from cloud**; media is stored in the shared private `creative-shared-assets` bucket and `creative_shared_assets` metadata table.
 - Each asset is capped at 150 MB. Storage and bandwidth remain subject to the Supabase project's plan quotas.
 - No background cross-device merge.
 - No automatic conflict merge.
@@ -61,7 +66,7 @@ The schema changes are recorded in NoteLab2's shared Supabase migration history:
 7. Use **Download from cloud** and confirm the audio assets are restored to IndexedDB; manually relink any assets that were never uploaded.
 8. Edit the same project on two devices; save from device A, then attempt save from stale device B. Confirm B receives a conflict and does not overwrite A.
 9. Sign out and confirm local projects remain usable and cloud snapshots are not listed.
-10. Confirm the `lanes-project-assets` bucket is private and each storage policy restricts the first path segment to `auth.uid()`.
+10. Confirm the `creative-shared-assets` bucket is private and each storage policy restricts the first path segment to `auth.uid()`.
 11. Delete a cloud-only project and confirm its stored media objects are removed.
 
 CI success does not substitute for this live-browser verification.
