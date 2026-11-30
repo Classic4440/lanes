@@ -171,7 +171,7 @@ export class Controller {
       const remoteById = new Map(remote.map((p) => [p.id, p]));
       for (const p of remote) this.cloudRevisions.set(p.id, p.revision);
 
-      const merged = local.map((p) => {
+      const merged: db.ProjectSummary[] = local.map((p) => {
         const cloud = remoteById.get(p.id);
         if (!cloud) return { ...p, source: "local" as const };
         const cloudNewer = Date.parse(cloud.updatedAt) > p.updatedAt;
@@ -186,7 +186,6 @@ export class Controller {
         const raw = p.dawState && typeof p.dawState === "object" ? p.dawState as Record<string, unknown> : {};
         const project = raw.project && typeof raw.project === "object" ? raw.project as Record<string, unknown> : {};
         const tracks = Array.isArray(raw.tracks) ? raw.tracks.length : 0;
-        const assets = Array.isArray(raw.assets) ? raw.assets.length : 0;
         const duration = Array.isArray(raw.tracks)
           ? (raw.tracks as Array<{ clips?: Array<{ start?: number; duration?: number }> }>).reduce(
               (max, track) => Math.max(max, ...(track.clips ?? []).map((clip) => Number(clip.start ?? 0) + Number(clip.duration ?? 0))),
@@ -202,7 +201,6 @@ export class Controller {
           tracks,
           source: localIds.has(p.id) ? "cloud-newer" : "cloud",
         });
-        void assets;
       }
       this.set({ projects: merged.sort((a, b) => b.updatedAt - a.updatedAt), cloudStatus: "synced", cloudSyncError: null });
     } catch (err) {
