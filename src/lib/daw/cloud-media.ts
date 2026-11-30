@@ -3,10 +3,11 @@ import { getSupabaseClient, type CreativeSharedAssetRow, type Json } from "../su
 export const CREATIVE_ASSET_BUCKET = "creative-shared-assets";
 export const MAX_CLOUD_ASSET_BYTES = 150 * 1024 * 1024;
 
-function assetPath(userId: string, assetId: string, fileName: string): string {
-  const folder = encodeURIComponent(`lanes_${assetId}`);
+function assetPath(userId: string, projectId: string, assetId: string, fileName: string): string {
+  const projectFolder = encodeURIComponent(projectId);
+  const assetFolder = encodeURIComponent(assetId);
   const name = encodeURIComponent(fileName || assetId);
-  return `${userId}/${folder}/${name}`;
+  return `${userId}/lanes/${projectFolder}/${assetFolder}/${name}`;
 }
 
 export async function uploadProjectAsset(
@@ -23,7 +24,7 @@ export async function uploadProjectAsset(
     throw new Error("This audio file exceeds the 150 MB cloud asset limit. Keep it local or export a smaller file.");
   }
   const client = getSupabaseClient();
-  const path = assetPath(userId, assetId, fileName);
+  const path = assetPath(userId, projectId, assetId, fileName);
   const contentType = mime && mime !== "audio/*" ? mime : blob.type || "application/octet-stream";
   const { error: uploadError } = await client.storage.from(CREATIVE_ASSET_BUCKET).upload(path, blob, {
     cacheControl: "3600",
@@ -45,8 +46,7 @@ export async function uploadProjectAsset(
   }, { onConflict: "owner_id,storage_path" });
 
   if (metadataError) {
-    await client.storage.from(CREATIVE_ASSET_BUCKET).remove([path]).catch(() => undefined);
-    throw new Error(`Audio uploaded but its shared-library record failed: ${metadataError.message}`);
+    throw new Error(`Audio uploaded but its shared-library record failed: ${metadataError.message}. Retry the sync; the existing object was left intact.`);
   }
 }
 
