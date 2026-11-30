@@ -357,7 +357,10 @@ export function StudioApp() {
       {cs.missing.length ? (
         <div className="flex flex-wrap items-center gap-3 border-b border-border bg-destructive/10 px-4 py-2 text-xs">
           <AlertTriangle className="size-4 shrink-0 text-destructive" />
-          <span className="text-foreground">Audio missing for this project. Choose the original file to relink it:</span>
+          <span className="text-foreground">Audio missing for this project. Download a cloud copy or choose the original file:</span>
+          <button type="button" className="rounded-md bg-secondary px-2 py-1 text-foreground hover:bg-accent disabled:opacity-40" disabled={Boolean(cs.busy) || cs.cloudStatus === "signed-out"} onClick={() => void controller.downloadMissingProjectMedia()}>
+            Download from cloud
+          </button>
           {cs.missing.map((m) => (
             <label key={m.id} className="cursor-pointer rounded-md bg-secondary px-2 py-1 text-foreground hover:bg-accent">
               {m.name}
