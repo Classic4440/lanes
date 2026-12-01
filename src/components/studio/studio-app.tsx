@@ -9,6 +9,7 @@ import { isMidiFileName, parseMidiToProject } from "@/lib/daw/midi-import";
 import * as ops from "@/lib/daw/ops";
 import { projectEnd } from "@/lib/daw/timeline-math";
 import { takeForStudio } from "@/lib/editor/handoff";
+import { isAllowedNoteLabOrigin } from "@/lib/editor/notelab-origin";
 import { AnalysisSide } from "./analysis-side";
 import { IdleScreen } from "./idle-screen";
 import { ProjectBar } from "./project-bar";
@@ -61,19 +62,6 @@ function readEnvNoteLabOrigins(): string[] {
 
 const NOTELAB_ORIGINS = new Set([...BUILTIN_NOTELAB_ORIGINS, ...readEnvNoteLabOrigins()]);
 
-function isAllowedNoteLabOrigin(origin: string): boolean {
-  if (NOTELAB_ORIGINS.has(origin)) return true;
-  try {
-    const url = new URL(origin);
-    return (
-      url.protocol === "https:" &&
-      url.hostname.endsWith(".uwon.workers.dev") &&
-      url.hostname.includes("notelab")
-    );
-  } catch {
-    return false;
-  }
-}
 
 function base64ToUint8Array(base64: string): Uint8Array {
   const binary = atob(base64);
@@ -221,7 +209,7 @@ export function StudioApp() {
       };
 
       messageHandler = (event) => {
-        if (!isAllowedNoteLabOrigin(event.origin)) return;
+        if (!isAllowedNoteLabOrigin(event.origin, NOTELAB_ORIGINS)) return;
         if (!event.data || typeof event.data !== "object") return;
         const message = event.data as { type?: unknown; payload?: unknown };
         if (message.type === "NOTELAB_HELLO") {

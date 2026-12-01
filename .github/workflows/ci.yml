@@ -29,5 +29,9 @@ jobs:
         run: npm run check
       - name: Lint
         run: npm run lint
-      - name: Production build
+      - name: Unit tests
+        run: npm test
+      - name: Cloudflare production build
         run: npm run build
+        env:
+          WORKERS_CI: "1"
