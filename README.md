@@ -59,14 +59,17 @@ Deeper design and capability notes → **[docs/LANES-V2.md](docs/LANES-V2.md)** 
 
 ---
 
-## Deploy (Cloudflare)
+## Deploy (Cloudflare Workers)
+
+The Vite/Nitro configuration selects the Cloudflare Workers preset when `WORKERS_CI=1` or `CF_PAGES=1`. A plain `npm run build` defaults to the Vercel preset.
 
 ```bash
-npm ci
-npm run deploy:cf
+npm install --no-package-lock --no-audit --no-fund
+WORKERS_CI=1 npm run build
+npx wrangler deploy --config .output/server/wrangler.json
 ```
 
-Or in Cloudflare Workers Builds: build `npm run build:cf`, deploy `npx wrangler deploy --config .output/server/wrangler.json`.
+In Cloudflare Workers Builds, set `WORKERS_CI=1` as a build environment variable and use `npm run build` as the build command. Do not use the obsolete `deploy:cf` or `build:cf` script names; they are not defined in `package.json`.
 
 ---
 
@@ -74,9 +77,12 @@ Or in Cloudflare Workers Builds: build `npm run build:cf`, deploy `npx wrangler 
 
 ```bash
 npm test
-npx tsc --noEmit
+npm run check
+npm run lint
 node --experimental-strip-types scripts/analyze-file.ts song.mp3
 ```
+
+The CI workflow runs type checking, lint, the Node.js test suite, and a Cloudflare Workers production build.
 
 ---
 
