@@ -209,7 +209,7 @@ export function StudioApp() {
       };
 
       messageHandler = (event) => {
-        if (!isAllowedNoteLabOrigin(event.origin)) return;
+        if (!isAllowedNoteLabOrigin(event.origin, NOTELAB_ORIGINS)) return;
         if (!event.data || typeof event.data !== "object") return;
         const message = event.data as { type?: unknown; payload?: unknown };
         if (message.type === "NOTELAB_HELLO") {
