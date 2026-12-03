@@ -20,6 +20,7 @@ export const Route = createRootRoute({
           "Upload a track and watch kicks, hats, bass, vocals, and chords move on a producer playlist.",
       },
       { name: "theme-color", content: "#0a0a0c" },
+      { name: "apple-mobile-web-app-title", content: APP_NAME },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
@@ -35,7 +36,7 @@ export const Route = createRootRoute({
       },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
+      { rel: "apple-touch-icon", href: "/lanes-icon-180.png" },
     ],
   }),
   component: RootDocument,

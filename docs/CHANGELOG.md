@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 — Home screen name and icon
+- Installed app name comes from `src/lib/og/site.json` (`LANES`). `lanes.uwon.workers.dev` is not a `*.grok.me` host, so the manifest used to fall back to "Grok App".
+- Home-screen icon is the lane mark (`public/favicon.svg` rendered to `public/lanes-icon-180.png`), not the platform icon.
+
 ## 2026-11-30 — Shared library and cloud project snapshots
 - Email/password sign-in on the shared Supabase project `adglpnjjavgohrriieme`, the same account as NoteLab2 and CAM Studio. Better Auth/Grok stays the platform gate. CAM OS is not on this project.
 - A signed-in project mirrors its manifest to `public.lanes_projects` (stable local id, optimistic `revision`). IndexedDB remains the local source of truth.
