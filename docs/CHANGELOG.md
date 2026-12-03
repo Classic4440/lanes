@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 — Shared library and cloud project snapshots
+- Email/password sign-in on the shared Supabase project `adglpnjjavgohrriieme`, the same account as NoteLab2 and CAM Studio. Better Auth/Grok stays the platform gate. CAM OS is not on this project.
+- A signed-in project mirrors its manifest to `public.lanes_projects` (stable local id, optimistic `revision`). IndexedDB remains the local source of truth.
+- Private bucket `creative-shared-assets` and table `public.creative_shared_assets` (150 MB per object, owner folder only). Audio is uploaded only from **Upload media**, and restored with **Download from cloud**.
+- Project bar: **Sync cloud**, plus a shared-library browser that imports audio and MIDI into the DAW.
+- The browser uses the publishable or anon key only. The service-role key is not a Vite variable. Admin access for LANES cloud rows is documented in `docs/CLOUD_PROJECT_SYNC.md`.
+- Sign-in and cross-device sync still need a live check on `https://lanes.uwon.workers.dev`.
+
 ## 2026-11-25 — Handshake verified live + worker name
 - End-to-end NoteLab → Lanes MIDI handshake is **verified live** (mobile): `NOTELAB_HELLO` / `LANES_READY` / compressed `NOTELAB_DATA` loaded Melody, Chords, Bass, and Drums.
 - Cloudflare Worker name in `vite.config.ts` changed from `cam-audio-anylizer` to **`lanes`** so CI matches the deployed worker (`lanes.uwon.workers.dev`).
