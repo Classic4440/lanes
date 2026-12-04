@@ -39,17 +39,15 @@ jobs:
           import { execFileSync } from 'node:child_process';
           const fail = (m) => { console.error('::error::' + m); process.exit(1); };
           const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
-          if (!existsSync('package.json')) fail('Root package.json is required.');
-          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-          const version = pkg.version;
-          if (!version || version === '0.0.0' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) fail('Set a valid non-placeholder SemVer version in package.json.');
-          if (existsSync('package-lock.json')) {
-            const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
-            if (lock.version !== version || lock.packages?.['']?.version !== version) fail('Both package-lock.json root versions must equal ' + version + '.');
-          }
           const base = process.env.EVENT_NAME === 'pull_request' ? process.env.BASE_SHA : process.env.BEFORE_SHA;
           const head = process.env.HEAD_SHA;
-          if (!base || /^0+$/.test(base)) { console.log('Initial push: manifest and lockfile checks passed.'); process.exit(0); }
+          if (!base || /^0+$/.test(base)) {
+            if (!existsSync('package.json')) fail('Root package.json is required.');
+            const initial = JSON.parse(readFileSync('package.json', 'utf8'));
+            if (!initial.version || initial.version === '0.0.0') fail('Initial release requires a non-placeholder package.json version.');
+            console.log('Initial push: app version exists.');
+            process.exit(0);
+          }
           let files;
           try { files = git('diff', '--name-only', base + '...' + head).split('\n').filter(Boolean); }
           catch { fail('Unable to compare against base commit; full Git history is required.'); }
@@ -57,18 +55,42 @@ jobs:
             /^(src|app|pages|components|public|functions|workers|supabase)\//.test(p) ||
             /^(index\.html|vite\.config\.|wrangler\.|package\.json|package-lock\.json)$/.test(p)
           );
-          if (!runtimeChange) { console.log('No runtime change; version increment not required.'); process.exit(0); }
+          if (!runtimeChange) { console.log('No runtime change; release version increment not required.'); process.exit(0); }
+
+          if (!existsSync('package.json')) fail('Runtime changes require a root package.json.');
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          const version = pkg.version;
+          if (!version || version === '0.0.0' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) fail('Runtime changes require a valid, non-placeholder SemVer version in package.json.');
+          if (existsSync('package-lock.json')) {
+            const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+            if (lock.version !== version || lock.packages?.['']?.version !== version) fail('Both package-lock.json root versions must equal ' + version + '.');
+          }
+
           let previous = null;
           try { previous = JSON.parse(git('show', base + ':package.json')).version ?? null; } catch {}
           const parse = v => {
             const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(v ?? '');
-            return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ?? ''] : null;
+            return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? m[4].split('.') : null] : null;
           };
           const a = parse(version), b = parse(previous);
-          const advanced = !b || a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && (a[2] > b[2] || (a[2] === b[2] && a[3] !== b[3])))));
-          if (!advanced) fail('Runtime code changed without advancing package.json version (base ' + previous + ', head ' + version + ').');
+          const compare = (x, y) => {
+            for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i] ? 1 : -1;
+            if (!x[3] && !y[3]) return 0;
+            if (!x[3]) return 1;
+            if (!y[3]) return -1;
+            for (let i = 0; i < Math.max(x[3].length, y[3].length); i++) {
+              if (x[3][i] === undefined) return -1;
+              if (y[3][i] === undefined) return 1;
+              const xn = /^\d+$/.test(x[3][i]), yn = /^\d+$/.test(y[3][i]);
+              if (xn && yn && Number(x[3][i]) !== Number(y[3][i])) return Number(x[3][i]) > Number(y[3][i]) ? 1 : -1;
+              if (xn !== yn) return xn ? -1 : 1;
+              if (x[3][i] !== y[3][i]) return x[3][i] > y[3][i] ? 1 : -1;
+            }
+            return 0;
+          };
+          if (b && compare(a, b) <= 0) fail('Runtime code changed without increasing SemVer (base ' + previous + ', head ' + version + ').');
           const log = ['docs/CHANGELOG.md', 'CHANGELOG.md'].find(existsSync);
           if (!log) fail('Runtime changes require docs/CHANGELOG.md or CHANGELOG.md.');
           if (!readFileSync(log, 'utf8').includes(version)) fail('Changelog must contain a release entry for ' + version + '.');
-          console.log('Release specification passed for ' + (pkg.name ?? 'app') + ' ' + version + '.');
+          console.log('Release specification passed for ' + (pkg.name ?? 'app') + ' ' + version + ' (previous ' + (previous ?? 'unversioned') + ').');
           NODE
