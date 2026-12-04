@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-spec-\${{ github.workflow }}-\${{ github.ref }}
+  group: release-spec-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -23,76 +23,52 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Validate release specification
         env:
-          EVENT_NAME: \${{ github.event_name }}
-          BEFORE_SHA: \${{ github.event.before }}
-          BASE_SHA: \${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: \${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
         run: |
           node --input-type=module <<'NODE'
           import { readFileSync, existsSync } from 'node:fs';
           import { execFileSync } from 'node:child_process';
-
-          const fail = (message) => { console.error('::error::' + message); process.exit(1); };
-          const run = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-          if (!existsSync('package.json')) fail('Release gate requires a root package.json with an app version.');
+          const fail = (m) => { console.error('::error::' + m); process.exit(1); };
+          const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
+          if (!existsSync('package.json')) fail('Root package.json is required.');
           const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
           const version = pkg.version;
-          if (!version || version === '0.0.0' || !/^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/.test(version)) {
-            fail('Set a real SemVer app version in package.json; found "' + (version ?? 'missing') + '".');
-          }
-
+          if (!version || version === '0.0.0' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) fail('Set a valid non-placeholder SemVer version in package.json.');
           if (existsSync('package-lock.json')) {
             const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
-            if (lock.version !== version || lock.packages?.['']?.version !== version) {
-              fail('package-lock.json root versions must both match package.json (' + version + ').');
-            }
+            if (lock.version !== version || lock.packages?.['']?.version !== version) fail('Both package-lock.json root versions must equal ' + version + '.');
           }
-
           const base = process.env.EVENT_NAME === 'pull_request' ? process.env.BASE_SHA : process.env.BEFORE_SHA;
           const head = process.env.HEAD_SHA;
-          if (!base || /^0+$/.test(base)) {
-            console.log('No comparable base commit (initial push); version and lockfile structure validated.');
-            process.exit(0);
-          }
-
-          let changed;
-          try { changed = run('diff', '--name-only', base + '...' + head).split('\\n').filter(Boolean); }
-          catch { fail('Could not compare this run with its base commit. Full Git history is required.'); }
-
-          const appCode = changed.some((path) =>
-            /^(src|app|pages|components|public|functions|workers|supabase)\\//.test(path) ||
-            /^(index\\.html|vite\\.config\\.|wrangler\\.|package\\.json|package-lock\\.json)$/.test(path)
+          if (!base || /^0+$/.test(base)) { console.log('Initial push: manifest and lockfile checks passed.'); process.exit(0); }
+          let files;
+          try { files = git('diff', '--name-only', base + '...' + head).split('\n').filter(Boolean); }
+          catch { fail('Unable to compare against base commit; full Git history is required.'); }
+          const runtimeChange = files.some(p =>
+            /^(src|app|pages|components|public|functions|workers|supabase)\//.test(p) ||
+            /^(index\.html|vite\.config\.|wrangler\.|package\.json|package-lock\.json)$/.test(p)
           );
-          if (!appCode) {
-            console.log('Documentation-only or non-runtime change: version increment not required.');
-            process.exit(0);
-          }
-
+          if (!runtimeChange) { console.log('No runtime change; version increment not required.'); process.exit(0); }
           let previous = null;
-          try { previous = JSON.parse(run('show', base + ':package.json')).version ?? null; }
-          catch { /* First versioned release: previous manifest may not contain a version. */ }
-
-          const tuple = (value) => {
-            const match = /^(\\d+)\\.(\\d+)\\.(\\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(value ?? '');
-            return match ? [Number(match[1]), Number(match[2]), Number(match[3]), match[4] ?? ''] : null;
+          try { previous = JSON.parse(git('show', base + ':package.json')).version ?? null; } catch {}
+          const parse = v => {
+            const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(v ?? '');
+            return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ?? ''] : null;
           };
-          const a = tuple(version);
-          const b = tuple(previous);
-          const greater = !b || a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && (a[2] > b[2] || (a[2] === b[2] && a[3] !== b[3])))));
-          if (!greater) fail('Runtime code changed but app version did not advance (base: ' + (previous ?? 'none') + ', head: ' + version + '). Increment SemVer for every build-worthy change.');
-
-          const changelog = ['docs/CHANGELOG.md', 'CHANGELOG.md'].find(existsSync);
-          if (!changelog) fail('Runtime code changed but no CHANGELOG.md or docs/CHANGELOG.md exists.');
-          const changelogText = readFileSync(changelog, 'utf8');
-          if (!changelogText.includes(version)) fail('Add a changelog entry for version ' + version + ' before merging/pushing runtime changes.');
-
-          console.log('Release specification passed: ' + (pkg.name ?? 'app') + ' ' + version + '; previous ' + (previous ?? 'unversioned') + '.');
+          const a = parse(version), b = parse(previous);
+          const advanced = !b || a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && (a[2] > b[2] || (a[2] === b[2] && a[3] !== b[3])))));
+          if (!advanced) fail('Runtime code changed without advancing package.json version (base ' + previous + ', head ' + version + ').');
+          const log = ['docs/CHANGELOG.md', 'CHANGELOG.md'].find(existsSync);
+          if (!log) fail('Runtime changes require docs/CHANGELOG.md or CHANGELOG.md.');
+          if (!readFileSync(log, 'utf8').includes(version)) fail('Changelog must contain a release entry for ' + version + '.');
+          console.log('Release specification passed for ' + (pkg.name ?? 'app') + ' ' + version + '.');
           NODE
