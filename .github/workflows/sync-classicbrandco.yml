@@ -1,0 +1,41 @@
+name: Sync Classic4440 source to ClassicBrandCo CI mirror
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lanes-classicbrandco-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'Classic4440/lanes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source-of-truth history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate mirror credential
+        env:
+          SYNC_PAT: ${{ secrets.CLASSIC4440_Lanes_SYNC_PAT }}
+        run: |
+          if [ -z "$SYNC_PAT" ]; then
+            echo "::error::CLASSIC4440_Lanes_SYNC_PAT is not configured."
+            exit 1
+          fi
+      - name: Fast-forward the CI mirror
+        env:
+          SYNC_PAT: ${{ secrets.CLASSIC4440_Lanes_SYNC_PAT }}
+        run: |
+          set -euo pipefail
+          git remote add classicbrandco https://github.com/ClassicBrandCo/Lanes.git
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$SYNC_PAT" | base64 -w0)"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH_HEADER" \
+            push classicbrandco HEAD:refs/heads/main

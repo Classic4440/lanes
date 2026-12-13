@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 — Apple HIG workspace ergonomics (0.2.4)
+- Reworked the left track-control column into a collapsible desktop sidebar with compact track selection, persistent horizontal pinning and active-track feedback.
+- Expanded mute, solo, delete, volume, pan, instrument and brightness hit regions to the 44px web target baseline.
+- Refined the desktop transport into a stable frosted top-header surface and enlarged transport, BPM, seek, tempo adjustment and key controls.
+- Increased the mobile floating transport pill hit areas to 44px, retained safe-area spacing, and kept the arrangement vertically scrollable behind it with bottom clearance.
+- Preserved the existing IndexedDB project model, Web Audio engine, clip-editing behavior, analysis pipeline and tempo detection logic.
+- Added a fast-forward-only ClassicBrandCo mirror workflow using the `CLASSIC4440_Lanes_SYNC_PAT` secret; existing CI and release-spec workflows remain unchanged.
+- TypeScript, lint, production build and release-spec verification are required before this release is considered complete; physical-device QA remains separate.
+
 ## 2026-12-13 — Restore idle-screen overflow fix (0.2.3)
 - Preserve the project-open viewport constraint while retaining the latest PWA manifest typing correction and the scrollable empty-project landing screen.
 

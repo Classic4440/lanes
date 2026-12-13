@@ -28,7 +28,7 @@ export function AnalysisSide({ controller, currentTime }: { controller: Controll
   const match = cs.match;
 
   return (
-    <aside className="hidden w-64 shrink-0 flex-col overflow-auto border-l border-white/10 bg-card/75 shadow-[-12px_0_32px_rgba(0,0,0,0.12)] backdrop-blur-xl lg:flex">
+    <aside className="hidden w-64 shrink-0 flex-col overflow-auto border-l border-white/10 bg-card/80 shadow-[-12px_0_32px_rgba(0,0,0,0.12)] backdrop-blur-2xl lg:flex">
       <div className="border-b border-border px-4 py-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">Reading</div>
       <div className="flex flex-col gap-5 px-4 py-4">
         <div>
@@ -58,7 +58,7 @@ export function AnalysisSide({ controller, currentTime }: { controller: Controll
             <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Tempo wrong?</p>
             <div className="flex flex-wrap gap-1">
               {a.bpmCandidates.map((b) => (
-                <button key={b} type="button" onClick={() => controller.store.commit((p) => ops.setBpm(p, b))} className="rounded-sm bg-secondary px-1.5 py-0.5 font-mono text-xs text-muted-foreground hover:text-foreground">
+                <button key={b} type="button" onClick={() => controller.store.commit((p) => ops.setBpm(p, b))} className="min-h-11 min-w-11 rounded-lg bg-secondary px-2 py-1 font-mono text-xs text-muted-foreground hover:text-foreground">
                   {b}
                 </button>
               ))}
@@ -70,7 +70,7 @@ export function AnalysisSide({ controller, currentTime }: { controller: Controll
             <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Other keys</p>
             <div className="flex flex-wrap gap-1">
               {a.keyCandidates.slice(0, 4).map((k) => (
-                <button key={k.key} type="button" onClick={() => controller.store.commit((p) => ops.setKey(p, k.key, k.key.endsWith("minor") ? "minor" : "major"))} className="rounded-sm bg-secondary px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground">
+                <button key={k.key} type="button" onClick={() => controller.store.commit((p) => ops.setKey(p, k.key, k.key.endsWith("minor") ? "minor" : "major"))} className="min-h-11 min-w-11 rounded-lg bg-secondary px-2 py-1 text-xs text-muted-foreground hover:text-foreground">
                   {k.key}
                 </button>
               ))}

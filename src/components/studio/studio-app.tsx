@@ -410,7 +410,7 @@ export function StudioApp() {
     <>
       <ProjectBar controller={controller} onOpen={() => setDialog(true)} onOpenShared={() => setSharedLibraryOpen(true)} />
       {banners}
-      <div className="relative z-40 flex shrink-0 items-stretch border-b border-border bg-card/60 md:sticky md:top-0">
+      <div className="relative z-40 flex shrink-0 items-stretch border-b border-white/10 bg-card/75 shadow-sm backdrop-blur-2xl md:sticky md:top-0">
         <div className="min-w-0 flex-1">
           <Transport
             project={project}
@@ -428,7 +428,7 @@ export function StudioApp() {
             onDownbeat={() => controller.store.commit((p) => ops.setDownbeat(p, controller.engine.currentTime()))}
           />
         </div>
-        <div className="hidden w-56 shrink-0 border-l border-white/10 bg-card/60 backdrop-blur-xl md:block">
+        <div className="hidden w-56 shrink-0 border-l border-white/10 bg-card/70 backdrop-blur-2xl md:block">
           <Spectrum active={playing} />
         </div>
       </div>

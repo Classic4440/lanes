@@ -18,6 +18,12 @@ LANES is now an editable, saved-in-your-browser studio instead of a read-only an
 
 **Export.** Mix WAV, one WAV per audio track, selected clips only, `.mid`, project file.
 
+## Workspace ergonomics (Apple HIG)
+
+- Desktop transport is anchored in a frosted top header; the left track-control column is a collapsible track-selection sidebar and stays pinned while the arrangement scrolls horizontally.
+- Mobile keeps the transport in a safe-area-aware floating bottom pill. The arrangement scrolls independently underneath it and reserves bottom clearance.
+- Mute, solo, volume, pan, and track selection use touch targets designed around a 44px minimum hit area. Dense clip and analysis data remains in the arrangement rather than being replaced by oversized cards.
+
 ## Deploying to Cloudflare Workers
 
 The repo builds for Vercel by default. Cloudflare builds are detected automatically (`WORKERS_CI` / `CF_PAGES`), or run:
