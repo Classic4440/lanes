@@ -39,7 +39,7 @@ export function ProjectBar({ controller, onOpen, onOpenShared }: { controller: C
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-border bg-card px-3 py-2">
+    <div className="relative z-20 flex shrink-0 flex-wrap items-center gap-2 border-b border-white/10 bg-card/80 px-3 py-2 backdrop-blur-xl">
       <p className="font-display text-sm font-semibold tracking-tight">LANES</p>
       <input
         value={name}

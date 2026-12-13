@@ -28,7 +28,7 @@ export function AnalysisSide({ controller, currentTime }: { controller: Controll
   const match = cs.match;
 
   return (
-    <aside className="hidden w-64 shrink-0 flex-col overflow-auto border-l border-border bg-card lg:flex">
+    <aside className="hidden w-64 shrink-0 flex-col overflow-auto border-l border-white/10 bg-card/75 shadow-[-12px_0_32px_rgba(0,0,0,0.12)] backdrop-blur-xl lg:flex">
       <div className="border-b border-border px-4 py-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">Reading</div>
       <div className="flex flex-col gap-5 px-4 py-4">
         <div>

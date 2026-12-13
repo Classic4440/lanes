@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-13 — Apple-style DAW workspace ergonomics
+- Bound the studio to the viewport so the arrangement scrolls independently of the project and transport controls.
+- Added a safe-area-aware floating mobile transport pill with always-accessible Play, Stop, BPM, position and seek controls.
+- Kept the full transport and spectrum in the desktop header; the transport remains visible while the arrangement scrolls.
+- Pinned the track-header column to the left edge and applied translucent, blurred surfaces to transport, project bar, track headers and analysis side panel.
+- Preserved the DAW engine, clip editing, project persistence and tempo/key editing paths. No metronome engine or metronome control existed in the inspected code, so no non-functional toggle was introduced.
+- Verification is pending the GitHub Actions run for this commit; mobile-device interaction has not been manually exercised in this environment.
+
 ## 2026-12-03 — Home screen name and icon
 - Installed app name comes from `src/lib/og/site.json` (`LANES`). `lanes.uwon.workers.dev` is not a `*.grok.me` host, so the manifest used to fall back to "Grok App".
 - Home-screen icon is the lane mark (`public/favicon.svg` rendered to `public/lanes-icon-180.png`), not the platform icon.

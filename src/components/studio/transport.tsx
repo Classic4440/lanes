@@ -46,7 +46,8 @@ export function Transport({
   };
 
   return (
-    <div className="flex flex-col gap-2 border-b border-border bg-background px-3 py-2.5 md:px-5">
+    <>
+    <div className="sticky top-0 z-40 hidden flex-col gap-2 border-b border-white/10 bg-background/85 px-5 py-2.5 shadow-sm backdrop-blur-xl md:flex">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5">
           <Button type="button" size="icon" aria-label={playing ? "Pause (Space)" : "Play (Space)"} onClick={onPlayPause}>
@@ -79,9 +80,9 @@ export function Transport({
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
         <div className="flex items-center gap-1.5">
-          <label htmlFor="bpm" className="uppercase tracking-wider text-muted-foreground">BPM</label>
+          <label htmlFor="bpm-desktop" className="uppercase tracking-wider text-muted-foreground">BPM</label>
           <input
-            id="bpm"
+            id="bpm-desktop"
             inputMode="decimal"
             value={bpmText}
             onChange={(e) => setBpmText(e.target.value)}
@@ -119,6 +120,28 @@ export function Transport({
         </div>
       </div>
     </div>
+    <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] z-[60] flex items-center gap-2 rounded-full border border-white/15 bg-card/85 px-3 py-2 shadow-2xl shadow-black/40 backdrop-blur-2xl md:hidden">
+      <Button type="button" size="icon" className="size-10 shrink-0 rounded-full" aria-label={playing ? "Pause" : "Play"} onClick={onPlayPause}>
+        {playing ? <Pause className="size-4 fill-current" /> : <Play className="size-4 fill-current" />}
+      </Button>
+      <Button type="button" size="icon" variant="secondary" className="size-10 shrink-0 rounded-full" aria-label="Stop" onClick={onStop}>
+        <Square className="size-3 fill-current" />
+      </Button>
+      <label htmlFor="bpm-mobile" className="flex shrink-0 flex-col items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+        BPM
+        <input id="bpm-mobile" inputMode="decimal" value={bpmText} onChange={(e) => setBpmText(e.target.value)} onBlur={commitBpm} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} className="w-12 rounded-md border border-white/10 bg-background/70 px-1 py-1 text-center font-mono text-sm tabular-nums text-foreground outline-none focus:border-primary" aria-label="Tempo in beats per minute" />
+      </label>
+      <div className="min-w-0 flex-1">
+        <div className="mb-1 flex items-center justify-between gap-2 font-mono text-[10px] tabular-nums text-muted-foreground">
+          <span className="text-foreground">{formatPosition(currentTime, project.bpm, project.beatOffset, project.beatsPerBar)}</span>
+          <span>{formatClock(currentTime)}</span>
+        </div>
+        <button type="button" className="block h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-label="Seek playback position" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onSeek(((e.clientX - r.left) / r.width) * duration); }}>
+          <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, progress * 100)}%` }} />
+        </button>
+      </div>
+    </div>
+    </>
   );
 }
 

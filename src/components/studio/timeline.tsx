@@ -681,9 +681,9 @@ export function Timeline({ controller }: { controller: Controller }) {
   const addFileRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       {/* toolbar */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-border bg-background px-3 py-1.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-white/10 bg-background/80 px-3 py-1.5 backdrop-blur-xl">
         <Tool label="Split at playhead (S)" onClick={doSplit} icon={<Scissors className="size-4" />} text="Split" />
         <Tool label="Duplicate (Ctrl+D)" onClick={doDuplicate} disabled={!hasSelection} icon={<Copy className="size-4" />} text="Duplicate" />
         <Tool label="Delete (Del)" onClick={doDelete} disabled={!hasSelection} icon={<Trash2 className="size-4" />} text="Delete" />
@@ -741,9 +741,9 @@ export function Timeline({ controller }: { controller: Controller }) {
       </div>
 
       {/* tracks */}
-      <div className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-background">
+      <div className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-background pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0">
         <div className="flex" style={{ height: totalH }}>
-          <div className="sticky left-0 z-20 shrink-0 border-r border-border bg-card" style={{ width: HEADER_W }}>
+          <div className="sticky left-0 z-30 h-full shrink-0 self-start border-r border-white/10 bg-card/90 shadow-[8px_0_24px_rgba(0,0,0,0.16)] backdrop-blur-xl" style={{ width: HEADER_W }}>
             <div className="flex items-end border-b border-border px-3 pb-1.5 text-[10px] uppercase tracking-wider text-muted-foreground" style={{ height: RULER_H }}>
               {project.tracks.length} tracks
             </div>

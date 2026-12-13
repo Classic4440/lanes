@@ -294,7 +294,7 @@ export function StudioApp() {
 
   const root = (children: React.ReactNode) => (
     <div
-      className="relative flex min-h-[calc(100dvh-var(--shell-h))] flex-col bg-background text-foreground"
+      className="relative flex h-[calc(100dvh-var(--shell-h))] min-h-0 flex-col overflow-hidden bg-background text-foreground"
       onDragEnter={(e) => {
         if (!e.dataTransfer.types.includes("Files")) return;
         dragDepth.current++;
@@ -406,7 +406,7 @@ export function StudioApp() {
     <>
       <ProjectBar controller={controller} onOpen={() => setDialog(true)} onOpenShared={() => setSharedLibraryOpen(true)} />
       {banners}
-      <div className="flex items-stretch border-b border-border">
+      <div className="relative z-40 flex shrink-0 items-stretch border-b border-border bg-card/60 md:sticky md:top-0">
         <div className="min-w-0 flex-1">
           <Transport
             project={project}
@@ -424,11 +424,11 @@ export function StudioApp() {
             onDownbeat={() => controller.store.commit((p) => ops.setDownbeat(p, controller.engine.currentTime()))}
           />
         </div>
-        <div className="hidden w-56 shrink-0 border-l border-border md:block">
+        <div className="hidden w-56 shrink-0 border-l border-white/10 bg-card/60 backdrop-blur-xl md:block">
           <Spectrum active={playing} />
         </div>
       </div>
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         <Timeline controller={controller} />
         <AnalysisSide controller={controller} currentTime={time} />
       </div>
