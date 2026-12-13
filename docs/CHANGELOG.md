@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 — Complete 44px workspace hit areas (0.2.6)
+- Expanded the master-volume slider thumb's transparent pointer hit area without enlarging its visible knob.
+- Applied 44px minimum hit areas to project actions, save/export menu items, analysis controls and MIDI transpose controls.
+- Preserved compact visual icons while increasing their usable touch regions.
+
 ## 2026-12-13 — Stabilize track sidebar selection state (0.2.5)
 - Derive the active track from the current project instead of synchronously repairing React state in an effect; this avoids cascading renders when tracks are deleted or projects change.
 - Remove the obsolete fixed sidebar-width constant after moving to responsive width classes.

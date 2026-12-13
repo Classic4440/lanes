@@ -30,7 +30,7 @@ const Slider = React.forwardRef<
         )}
       />
     </SliderPrimitive.Track>
-    <SliderPrimitive.Thumb className="block size-3.5 rounded-full border border-border bg-primary shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 disabled:pointer-events-none" />
+    <SliderPrimitive.Thumb className="relative block size-3.5 rounded-full border border-border bg-primary shadow-none after:absolute after:-inset-4 after:rounded-full after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 disabled:pointer-events-none" />
   </SliderPrimitive.Root>
 ));
 Slider.displayName = SliderPrimitive.Root.displayName;

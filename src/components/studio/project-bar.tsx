@@ -50,7 +50,7 @@ export function ProjectBar({ controller, onOpen, onOpenShared }: { controller: C
         onKeyDown={(e) => {
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         }}
-        className="w-44 min-w-0 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm text-foreground outline-none hover:border-border focus:border-primary"
+        className="h-11 w-44 min-w-0 rounded-md border border-transparent bg-transparent px-2 text-sm text-foreground outline-none hover:border-border focus:border-primary"
       />
       <span className={"text-xs " + (cs.saveError ? "text-destructive" : "text-muted-foreground")} role="status">
         {cs.saveError ? "Could not save locally" : formatSaved(ps.lastSavedAt, ps.dirty)}
@@ -61,42 +61,42 @@ export function ProjectBar({ controller, onOpen, onOpenShared }: { controller: C
       </span>
 
       <div className="ml-auto flex flex-wrap items-center gap-1">
-        <Button type="button" size="sm" variant="ghost" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)" disabled={!ps.canUndo} onClick={() => controller.store.undo()}>
+        <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="ghost" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)" disabled={!ps.canUndo} onClick={() => controller.store.undo()}>
           <Undo2 className="size-4" />
         </Button>
-        <Button type="button" size="sm" variant="ghost" aria-label="Redo (Ctrl+Shift+Z)" title="Redo (Ctrl+Shift+Z)" disabled={!ps.canRedo} onClick={() => controller.store.redo()}>
+        <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="ghost" aria-label="Redo (Ctrl+Shift+Z)" title="Redo (Ctrl+Shift+Z)" disabled={!ps.canRedo} onClick={() => controller.store.redo()}>
           <Redo2 className="size-4" />
         </Button>
         <span className="mx-1 h-5 w-px bg-border" />
-        <Button type="button" size="sm" variant="ghost" title="New project" onClick={() => void controller.closeProject()}>
+        <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="ghost" title="New project" onClick={() => void controller.closeProject()}>
           <FilePlus2 className="size-4" />
           New
         </Button>
-        <Button type="button" size="sm" variant="ghost" title="Open a saved project" onClick={onOpen}>
+        <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="ghost" title="Open a saved project" onClick={onOpen}>
           <FolderOpen className="size-4" />
           Open
         </Button>
-        <Button type="button" size="sm" variant="ghost" title="Sync project structure and MIDI to your private cloud account" onClick={() => void controller.syncCurrentProject()} disabled={Boolean(cs.busy)}>
+        <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="ghost" title="Sync project structure and MIDI to your private cloud account" onClick={() => void controller.syncCurrentProject()} disabled={Boolean(cs.busy)}>
           <CloudUpload className="size-4" />
           Sync cloud
         </Button>
         {Object.keys(project.assets).length > 0 ? (
-          <Button type="button" size="sm" variant="ghost" title="Upload this project's original audio files to private cloud storage" onClick={() => void controller.syncProjectMedia()} disabled={Boolean(cs.busy) || cs.cloudStatus === "signed-out"}>
+          <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="ghost" title="Upload this project's original audio files to private cloud storage" onClick={() => void controller.syncProjectMedia()} disabled={Boolean(cs.busy) || cs.cloudStatus === "signed-out"}>
             <CloudUpload className="size-4" />
             Upload media
           </Button>
         ) : null}
         {cs.missing.length > 0 ? (
-          <Button type="button" size="sm" variant="ghost" title="Download missing original audio files from private cloud storage" onClick={() => void controller.downloadMissingProjectMedia()} disabled={Boolean(cs.busy) || cs.cloudStatus === "signed-out"}>
+          <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="ghost" title="Download missing original audio files from private cloud storage" onClick={() => void controller.downloadMissingProjectMedia()} disabled={Boolean(cs.busy) || cs.cloudStatus === "signed-out"}>
             <Download className="size-4" />
             Download media ({cs.missing.length})
           </Button>
         ) : null}
-        <Button type="button" size="sm" variant="ghost" title="Browse private files shared by connected creative apps" onClick={onOpenShared} disabled={cs.cloudStatus === "signed-out"}>
+        <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="ghost" title="Browse private files shared by connected creative apps" onClick={onOpenShared} disabled={cs.cloudStatus === "signed-out"}>
           <Library className="size-4" />
           Shared library
         </Button>
-        <Button type="button" size="sm" variant="ghost" title="Save now (Ctrl+S)" onClick={() => void controller.saveNow()}>
+        <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="ghost" title="Save now (Ctrl+S)" onClick={() => void controller.saveNow()}>
           <Save className="size-4" />
           Save
         </Button>
@@ -112,12 +112,12 @@ export function ProjectBar({ controller, onOpen, onOpenShared }: { controller: C
         >
           Save as…
         </Button>
-        <Button type="button" size="sm" variant="ghost" title="Bounce the mix and open it in the waveform editor" onClick={() => void editMix()}>
+        <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="ghost" title="Bounce the mix and open it in the waveform editor" onClick={() => void editMix()}>
           <AudioWaveform className="size-4" />
           Edit mix
         </Button>
         <div className="relative">
-          <Button type="button" size="sm" variant="secondary" aria-expanded={exportOpen} onClick={() => setExportOpen((o) => !o)}>
+          <Button type="button" size="sm" className="min-h-11 min-w-11 px-3" variant="secondary" aria-expanded={exportOpen} onClick={() => setExportOpen((o) => !o)}>
             <Download className="size-4" />
             Export
           </Button>
@@ -138,7 +138,7 @@ export function ProjectBar({ controller, onOpen, onOpenShared }: { controller: C
 
 function Item({ title, hint, onClick, disabled }: { title: string; hint: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" role="menuitem" disabled={disabled} onClick={onClick} className="block w-full px-3 py-2 text-left hover:bg-secondary disabled:opacity-40">
+    <button type="button" role="menuitem" disabled={disabled} onClick={onClick} className="block min-h-11 w-full px-3 py-2 text-left hover:bg-secondary disabled:opacity-40">
       <span className="block text-sm text-foreground">{title}</span>
       <span className="block text-xs text-muted-foreground">{hint}</span>
     </button>

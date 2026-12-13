@@ -695,10 +695,10 @@ export function Timeline({ controller }: { controller: Controller }) {
         <Tool label="Delete (Del)" onClick={doDelete} disabled={!hasSelection} icon={<Trash2 className="size-4" />} text="Delete" />
         {midiSelected ? (
           <div className="flex items-center gap-1" aria-label="Transpose selected notes">
-            <Button type="button" size="icon-sm" variant="ghost" aria-label="Down a semitone" onClick={() => doTranspose(-1)}>-1</Button>
-            <Button type="button" size="icon-sm" variant="ghost" aria-label="Up a semitone" onClick={() => doTranspose(1)}>+1</Button>
-            <Button type="button" size="icon-sm" variant="ghost" aria-label="Down an octave" onClick={() => doTranspose(-12)}>-8va</Button>
-            <Button type="button" size="icon-sm" variant="ghost" aria-label="Up an octave" onClick={() => doTranspose(12)}>+8va</Button>
+            <Button type="button" size="icon-sm" variant="ghost" className="size-11" aria-label="Down a semitone" onClick={() => doTranspose(-1)}>-1</Button>
+            <Button type="button" size="icon-sm" variant="ghost" className="size-11" aria-label="Up a semitone" onClick={() => doTranspose(1)}>+1</Button>
+            <Button type="button" size="icon-sm" variant="ghost" className="size-11" aria-label="Down an octave" onClick={() => doTranspose(-12)}>-8va</Button>
+            <Button type="button" size="icon-sm" variant="ghost" className="size-11" aria-label="Up an octave" onClick={() => doTranspose(12)}>+8va</Button>
           </div>
         ) : null}
         <span className="mx-1 h-5 w-px bg-border" />

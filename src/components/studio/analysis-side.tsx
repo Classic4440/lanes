@@ -94,7 +94,7 @@ export function AnalysisSide({ controller, currentTime }: { controller: Controll
                 </button>
               ))}
             </div>
-            <Button type="button" size="sm" variant="secondary" className="justify-start" disabled={busy} onClick={() => void controller.scoreRebuild()}>
+            <Button type="button" size="sm" variant="secondary" className="min-h-11 justify-start px-3" disabled={busy} onClick={() => void controller.scoreRebuild()}>
               <Gauge className="size-4" />
               {match ? "Score again" : "Score the rebuild"}
             </Button>
@@ -124,15 +124,15 @@ export function AnalysisSide({ controller, currentTime }: { controller: Controll
 
         <div className="flex flex-col gap-2">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Tools</p>
-          <Button type="button" size="sm" variant="secondary" className="justify-start" disabled={busy || hasStems || !canAnalyse && !Object.values(project.assets).some((x) => x.role === "source")} onClick={() => void controller.separateStems()}>
+          <Button type="button" size="sm" variant="secondary" className="min-h-11 justify-start px-3" disabled={busy || hasStems || !canAnalyse && !Object.values(project.assets).some((x) => x.role === "source")} onClick={() => void controller.separateStems()}>
             <SplitSquareHorizontal className="size-4" />
             {hasStems ? "Stems added" : "Separate stems"}
           </Button>
-          <Button type="button" size="sm" variant="secondary" className="justify-start" disabled={busy || hasMidi} onClick={() => void controller.convertToMidi()}>
+          <Button type="button" size="sm" variant="secondary" className="min-h-11 justify-start px-3" disabled={busy || hasMidi} onClick={() => void controller.convertToMidi()}>
             <Music2 className="size-4" />
             {hasMidi ? "MIDI tracks added" : "Convert to MIDI tracks"}
           </Button>
-          <Button type="button" size="sm" variant="ghost" className="justify-start" disabled={busy || !canAnalyse} onClick={() => void controller.reanalyze()}>
+          <Button type="button" size="sm" variant="ghost" className="min-h-11 justify-start px-3" disabled={busy || !canAnalyse} onClick={() => void controller.reanalyze()}>
             <RefreshCw className="size-4" />
             {controller.needsReanalysis() ? "Re-analyse (improved engine)" : "Re-analyse"}
           </Button>
