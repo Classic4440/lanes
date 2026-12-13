@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-13 — Restore idle-screen overflow fix (0.2.3)
+- Preserve the project-open viewport constraint while retaining the latest PWA manifest typing correction and the scrollable empty-project landing screen.
+
 ## 2026-12-13 — Correct PWA manifest type contract (0.2.2)
 - Aligned the shared PWA manifest helper declaration with its existing JavaScript implementation, including the optional site identity argument. This removes a repository-wide TypeScript check failure without changing runtime behavior.
 
