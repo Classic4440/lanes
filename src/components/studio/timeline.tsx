@@ -1,4 +1,4 @@
-import { Copy, Magnet, Plus, Scissors, Trash2, ZoomIn, ZoomOut } from "lucide-react";
+import { Copy, Magnet, PanelLeftClose, PanelLeftOpen, Plus, Scissors, Trash2, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Controller } from "@/lib/daw/controller";
@@ -25,13 +25,14 @@ import { SNAP_MODES, type SnapMode, type Track } from "@/lib/daw/types";
 import { TrackHeader } from "./track-header";
 import { useControllerState, useProjectState } from "./use-studio";
 
-const HEADER_W = 184;
+const HEADER_W = 224;
+const COMPACT_HEADER_W = 64;
 const RULER_H = 52;
 const MIN_PX = 8;
 const MAX_PX = 600;
 const PITCH_DRAG_PX = 7;
 
-const rowHeight = (t: Track): number => (t.kind === "audio" ? 84 : t.kind === "midi" ? 120 : 44);
+const rowHeight = (t: Track): number => (t.kind === "audio" ? 92 : t.kind === "midi" ? 136 : 44);
 
 function cssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -72,6 +73,8 @@ export function Timeline({ controller }: { controller: Controller }) {
   const [viewW, setViewW] = useState(800);
   const [rename, setRename] = useState<{ id: string; x: number; y: number; value: string } | null>(null);
   const [marquee, setMarquee] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeTrackId, setActiveTrackId] = useState(project.tracks[0]?.id ?? "");
 
   const scrollerRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -673,6 +676,10 @@ export function Timeline({ controller }: { controller: Controller }) {
 
   /* ------------------------------- render ------------------------------ */
 
+  useEffect(() => {
+    if (!project.tracks.some((track) => track.id === activeTrackId)) setActiveTrackId(project.tracks[0]?.id ?? "");
+  }, [project.tracks, activeTrackId]);
+
   const hasSelection = selection.length > 0;
   const midiSelected = selection.some((id) => {
     const f = ops.findClip(project, id);
@@ -702,7 +709,7 @@ export function Timeline({ controller }: { controller: Controller }) {
           <select
             value={project.snap}
             onChange={(e) => store.commit((p) => ops.setSnap(p, e.target.value as SnapMode))}
-            className="rounded-md border border-border bg-background px-1.5 py-1 text-xs text-foreground"
+            className="min-h-11 rounded-md border border-border bg-background px-2 text-xs text-foreground"
           >
             {SNAP_MODES.map((m) => (
               <option key={m.id} value={m.id}>
@@ -731,10 +738,10 @@ export function Timeline({ controller }: { controller: Controller }) {
           }}
         />
         <div className="ml-auto flex items-center gap-1">
-          <Button type="button" size="icon-sm" variant="ghost" aria-label="Zoom out" onClick={() => zoomTo(pxPerSec / 1.25)}>
+          <Button type="button" size="icon-sm" variant="ghost" className="size-11" aria-label="Zoom out" onClick={() => zoomTo(pxPerSec / 1.25)}>
             <ZoomOut className="size-4" />
           </Button>
-          <Button type="button" size="icon-sm" variant="ghost" aria-label="Zoom in" onClick={() => zoomTo(pxPerSec * 1.25)}>
+          <Button type="button" size="icon-sm" variant="ghost" className="size-11" aria-label="Zoom in" onClick={() => zoomTo(pxPerSec * 1.25)}>
             <ZoomIn className="size-4" />
           </Button>
         </div>
@@ -743,14 +750,24 @@ export function Timeline({ controller }: { controller: Controller }) {
       {/* tracks */}
       <div className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-background pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0">
         <div className="flex" style={{ height: totalH }}>
-          <div className="sticky left-0 z-30 h-full shrink-0 self-start border-r border-white/10 bg-card/90 shadow-[8px_0_24px_rgba(0,0,0,0.16)] backdrop-blur-xl" style={{ width: HEADER_W }}>
-            <div className="flex items-end border-b border-border px-3 pb-1.5 text-[10px] uppercase tracking-wider text-muted-foreground" style={{ height: RULER_H }}>
-              {project.tracks.length} tracks
+          <aside
+            aria-label="Track selection and controls"
+            className={`sticky left-0 z-30 h-full shrink-0 self-start border-r border-white/10 bg-card/90 shadow-[8px_0_24px_rgba(0,0,0,0.16)] backdrop-blur-xl transition-[width] duration-200 motion-reduce:transition-none ${sidebarCollapsed ? "w-16" : "w-44 md:w-56"}`}
+            style={sidebarCollapsed ? { width: COMPACT_HEADER_W } : undefined}
+          >
+            <div className={`flex items-center border-b border-border px-1.5 ${sidebarCollapsed ? "justify-center" : "justify-between"}`} style={{ height: RULER_H }}>
+              {!sidebarCollapsed ? <span className="truncate pl-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{project.tracks.length} tracks</span> : <span className="sr-only">Track selection</span>}
+              <Button type="button" size="icon-sm" variant="ghost" className="size-11 shrink-0"
+                aria-label={sidebarCollapsed ? "Expand track sidebar" : "Collapse track sidebar"}
+                aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed((value) => !value)}>
+                {sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+              </Button>
             </div>
-            {project.tracks.map((t) => (
-              <TrackHeader key={t.id} track={t} height={rowHeight(t)} controller={controller} />
+            {project.tracks.map((track) => (
+              <TrackHeader key={track.id} track={track} height={rowHeight(track)} controller={controller}
+                compact={sidebarCollapsed} active={activeTrackId === track.id} onSelect={() => setActiveTrackId(track.id)} />
             ))}
-          </div>
+          </aside>
           <div ref={scrollerRef} className="relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden" style={{ height: totalH }}>
             <div className="pointer-events-none absolute left-0 top-0 h-px" style={{ width: totalW }} />
             <div
@@ -801,7 +818,7 @@ export function Timeline({ controller }: { controller: Controller }) {
 
 function Tool({ label, text, icon, onClick, disabled }: { label: string; text: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean }) {
   return (
-    <Button type="button" size="sm" variant="ghost" title={label} aria-label={label} disabled={disabled} onClick={onClick} className="h-8 gap-1.5 px-2 text-xs">
+    <Button type="button" size="sm" variant="ghost" title={label} aria-label={label} disabled={disabled} onClick={onClick} className="min-h-11 gap-1.5 px-3 text-xs">
       {icon}
       {text}
     </Button>
