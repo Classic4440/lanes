@@ -103,6 +103,7 @@ export function ProjectBar({ controller, onOpen, onOpenShared }: { controller: C
         <Button
           type="button"
           size="sm"
+          className="min-h-11 min-w-11 px-3"
           variant="ghost"
           title="Save a copy under a new name"
           onClick={() => {
