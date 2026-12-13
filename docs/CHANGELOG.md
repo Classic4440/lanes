@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-12-13 — Apple-style DAW workspace ergonomics
+## 2026-12-13 — Apple-style DAW workspace ergonomics (0.2.0)
 - Bound the studio to the viewport so the arrangement scrolls independently of the project and transport controls.
 - Added a safe-area-aware floating mobile transport pill with always-accessible Play, Stop, BPM, position and seek controls.
 - Kept the full transport and spectrum in the desktop header; the transport remains visible while the arrangement scrolls.
