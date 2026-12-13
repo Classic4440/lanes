@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-13 — Correct PWA manifest type contract (0.2.2)
+- Aligned the shared PWA manifest helper declaration with its existing JavaScript implementation, including the optional site identity argument. This removes a repository-wide TypeScript check failure without changing runtime behavior.
+
 ## 2026-12-13 — Preserve idle-screen scrolling (0.2.1)
 - Keep the empty-project landing screen naturally scrollable; apply the fixed-height, clipped viewport only after a project is open.
 

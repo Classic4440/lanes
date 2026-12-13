@@ -294,11 +294,7 @@ export function StudioApp() {
 
   const root = (children: React.ReactNode) => (
     <div
-      className={`relative flex flex-col bg-background text-foreground ${
-        project
-          ? "h-[calc(100dvh-var(--shell-h))] min-h-0 overflow-hidden"
-          : "min-h-[calc(100dvh-var(--shell-h))]"
-      }`}
+      className="relative flex h-[calc(100dvh-var(--shell-h))] min-h-0 flex-col overflow-hidden bg-background text-foreground"
       onDragEnter={(e) => {
         if (!e.dataTransfer.types.includes("Files")) return;
         dragDepth.current++;
