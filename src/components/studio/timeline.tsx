@@ -25,7 +25,6 @@ import { SNAP_MODES, type SnapMode, type Track } from "@/lib/daw/types";
 import { TrackHeader } from "./track-header";
 import { useControllerState, useProjectState } from "./use-studio";
 
-const HEADER_W = 224;
 const COMPACT_HEADER_W = 64;
 const RULER_H = 52;
 const MIN_PX = 8;
@@ -74,7 +73,7 @@ export function Timeline({ controller }: { controller: Controller }) {
   const [rename, setRename] = useState<{ id: string; x: number; y: number; value: string } | null>(null);
   const [marquee, setMarquee] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [activeTrackId, setActiveTrackId] = useState(project.tracks[0]?.id ?? "");
+  const [selectedTrackId, setSelectedTrackId] = useState(project.tracks[0]?.id ?? "");
 
   const scrollerRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -676,9 +675,9 @@ export function Timeline({ controller }: { controller: Controller }) {
 
   /* ------------------------------- render ------------------------------ */
 
-  useEffect(() => {
-    if (!project.tracks.some((track) => track.id === activeTrackId)) setActiveTrackId(project.tracks[0]?.id ?? "");
-  }, [project.tracks, activeTrackId]);
+  const activeTrackId = project.tracks.some((track) => track.id === selectedTrackId)
+    ? selectedTrackId
+    : project.tracks[0]?.id ?? "";
 
   const hasSelection = selection.length > 0;
   const midiSelected = selection.some((id) => {
@@ -765,7 +764,7 @@ export function Timeline({ controller }: { controller: Controller }) {
             </div>
             {project.tracks.map((track) => (
               <TrackHeader key={track.id} track={track} height={rowHeight(track)} controller={controller}
-                compact={sidebarCollapsed} active={activeTrackId === track.id} onSelect={() => setActiveTrackId(track.id)} />
+                compact={sidebarCollapsed} active={activeTrackId === track.id} onSelect={() => setSelectedTrackId(track.id)} />
             ))}
           </aside>
           <div ref={scrollerRef} className="relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden" style={{ height: totalH }}>

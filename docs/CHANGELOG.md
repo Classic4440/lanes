@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Stabilize track sidebar selection state (0.2.5)
+- Derive the active track from the current project instead of synchronously repairing React state in an effect; this avoids cascading renders when tracks are deleted or projects change.
+- Remove the obsolete fixed sidebar-width constant after moving to responsive width classes.
+
 ## 2026-12-13 — Apple HIG workspace ergonomics (0.2.4)
 - Reworked the left track-control column into a collapsible desktop sidebar with compact track selection, persistent horizontal pinning and active-track feedback.
 - Expanded mute, solo, delete, volume, pan, instrument and brightness hit regions to the 44px web target baseline.
