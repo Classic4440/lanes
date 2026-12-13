@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-13 — Preserve idle-screen scrolling (0.2.1)
+- Keep the empty-project landing screen naturally scrollable; apply the fixed-height, clipped viewport only after a project is open.
+
 ## 2026-12-13 — Apple-style DAW workspace ergonomics (0.2.0)
 - Bound the studio to the viewport so the arrangement scrolls independently of the project and transport controls.
 - Added a safe-area-aware floating mobile transport pill with always-accessible Play, Stop, BPM, position and seek controls.
