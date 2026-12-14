@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — Lock NoteLab handoff to exact trusted origins (0.2.12)
+- Replaced permissive workers.dev hostname substring matching with an exact-origin allowlist for NoteLab → Lanes postMessage messages.
+- Added regression tests for approved production/local origins and malicious lookalike subdomains.
+- Extended npm test to execute the editor-origin security tests.
+- Preserved the configured VITE_NOTELAB_URL and VITE_NOTELAB_ORIGINS allowlist inputs; unlisted origins are rejected.
+- This ports the focused security fix from open PR #2 without importing that PR's superseded CI/build changes.
+
 ## 2026-12-14 — Enforce 44px shell and control hit areas (0.2.11)
 - Added a global 44×44 CSS-pixel minimum hit area for native buttons, ARIA buttons, sliders, and range inputs.
 - Increased the shell header height to 44px and the Build information disclosure to a 44×44 target.

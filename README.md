@@ -3,7 +3,7 @@
 **Local-first audio studio + deep analysis**  
 (formerly `cam-audio-anylizer`)
 
-Part of the **CAM ecosystem** (4 repos).
+Part of the **CAM ecosystem** (5 active applications).
 
 - **Live / deploy:** Cloudflare Workers (`lanes.uwon.workers.dev`; Worker name `lanes`)
 - **Repo:** https://github.com/Classic4440/lanes

@@ -46,7 +46,7 @@ The handoff uses the browser postMessage bridge and lz-string compression; Stand
 | NoteLab | VITE_LANES_URL | https://lanes.uwon.workers.dev |
 | Lanes | VITE_NOTELAB_URL | https://notelab.uwon.workers.dev |
 
-The origin allow-list and payload validation are security boundaries. Do not widen accepted origins or weaken validation to make a handoff appear to work.
+The NoteLab origin allow-list is exact-match and payload validation is mandatory. Never use hostname substring or suffix matching to accept additional workers.dev origins; do not weaken validation to make a handoff appear to work.
 
 ## Identity and data boundaries
 

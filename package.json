@@ -1,7 +1,7 @@
 {
   "name": "lanes",
   "private": true,
-  "version": "0.2.11",
+  "version": "0.2.12",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,7 @@
     "check": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "node --experimental-strip-types --test tests/*.test.ts scripts/*.test.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.ts src/lib/editor/*.test.ts scripts/*.test.mjs",
     "build:cf": "node scripts/build-cf.mjs",
     "deploy:cf": "npm run build:cf && npx wrangler deploy --config .output/server/wrangler.json"
   },
