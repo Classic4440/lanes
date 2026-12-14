@@ -119,6 +119,9 @@ function authPopupPlugin(): Plugin {
 }
 
 export default defineConfig(({ command, isPreview }) => ({
+  define: {
+    __LANES_BUILD_INFO__: JSON.stringify(resolveBuildInfo()),
+  },
   server: {
     host: "0.0.0.0",
     port: 8080,

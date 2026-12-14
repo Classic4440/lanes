@@ -27,6 +27,8 @@ Canonical architecture map:
 
 Repository instructions → **[AGENTS.md](AGENTS.md)**
 
+The running app's immutable version, release channel, commit SHA, build run, and UTC build time are available from the Build information control in the top navigation.
+
 ---
 
 ## Studio + AudioMass editor
@@ -100,7 +102,7 @@ LANES now exposes a Supabase email/password account control in the top navigatio
 - Supabase project: `adglpnjjavgohrriieme`
 - Production origin: `https://lanes.uwon.workers.dev`
 - Required public build variables: `VITE_SUPABASE_URL` and either `VITE_SUPABASE_PUBLISHABLE_KEY` (recommended) or `VITE_SUPABASE_ANON_KEY`
-- Signup confirmation and password recovery return to the current LANES origin.
+- Signup confirmation and password recovery return to the current LANES origin. This Supabase cloud-account session is separate from the app's Better Auth/Grok session; each has its own authorization boundary.
 
 Use the same email/password credentials in LANES, NoteLab and CAM Studio. These are shared user identities, not a cross-domain browser session: each domain maintains its own session and may require its own sign-in. CAM OS remains a separate identity boundary.
 

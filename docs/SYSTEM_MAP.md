@@ -24,6 +24,7 @@ The only permitted synchronization direction is Classic4440/lanes main → class
 - **Audio/DSP:** analysis and DSP live under src/lib/audio; DAW project types, operations, persistence, MIDI, and rendering live under src/lib/daw.
 - **Local persistence:** IndexedDB remains the local source of truth for project state, audio assets, and waveform cache.
 - **Optional cloud persistence:** signed-in users can sync project manifests to the shared Supabase project. Original audio is transferred only through explicit upload/download actions using the private creative-shared-assets bucket. Cloud sync does not replace local IndexedDB behavior.
+- **Build identity:** scripts/build-info.mjs injects app name, package version, release channel, full commit SHA, CI/build identifier, and UTC build timestamp into the bundle. The top-navigation Build information disclosure reads the identity from the running bundle.
 
 ## Related CAM applications
 

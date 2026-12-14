@@ -26,7 +26,7 @@ Every diagnostics export and About/System Information screen should expose these
 - UTC build timestamp
 - Diagnostic/report timestamp
 
-Diagnostics must capture the identity from the running bundle. They must not infer the version from the date, branch name, user memory, or a manually maintained label. Never include secrets, access tokens, private device IDs, or personal data.
+The top-navigation Build information disclosure must capture the identity from the running bundle. Diagnostics exports, when present, must use the same source. They must not infer the version from the date, branch name, user memory, or a manually maintained label. Never include secrets, access tokens, private device IDs, or personal data.
 
 ## Release checklist
 
