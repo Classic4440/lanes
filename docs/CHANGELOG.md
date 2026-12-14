@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 — Standardize LANES mirror sync secret (0.2.8)
+- Use the exact uppercase repository secret `CLASSIC4440_LANES_SYNC_PAT` in the ClassicBrandCo sync workflow and its validation message.
+- Retain the existing source-of-truth guard, concurrency protection, and fast-forward-only mirror push; existing CI and release workflows remain unchanged.
+
+
 ## 2026-12-13 — Finish project action hit-area pass (0.2.7)
 - Brought the multiline Save as action into the same 44px minimum touch-target baseline as the other project actions.
 
@@ -18,7 +23,7 @@
 - Refined the desktop transport into a stable frosted top-header surface and enlarged transport, BPM, seek, tempo adjustment and key controls.
 - Increased the mobile floating transport pill hit areas to 44px, retained safe-area spacing, and kept the arrangement vertically scrollable behind it with bottom clearance.
 - Preserved the existing IndexedDB project model, Web Audio engine, clip-editing behavior, analysis pipeline and tempo detection logic.
-- Added a fast-forward-only ClassicBrandCo mirror workflow using the `CLASSIC4440_Lanes_SYNC_PAT` secret; existing CI and release-spec workflows remain unchanged.
+- Added a fast-forward-only ClassicBrandCo mirror workflow using the `CLASSIC4440_LANES_SYNC_PAT` secret; existing CI and release-spec workflows remain unchanged.
 - TypeScript, lint, production build and release-spec verification are required before this release is considered complete; physical-device QA remains separate.
 
 ## 2026-12-13 — Restore idle-screen overflow fix (0.2.3)
