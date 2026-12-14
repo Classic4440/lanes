@@ -41,14 +41,6 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
-      - name: Validate mirror credential
-        env:
-          SYNC_PAT: ${{ secrets.CLASSIC4440_LANES_SYNC_PAT }}
-        run: |
-          if [ -z "$SYNC_PAT" ]; then
-            echo "::error::CLASSIC4440_LANES_SYNC_PAT is not configured in Classic4440/lanes Actions secrets."
-            exit 1
-          fi
       - name: Require all mandatory checks for this exact SHA
         env:
           GH_TOKEN: ${{ github.token }}
@@ -81,6 +73,14 @@ jobs:
           done
           echo "::error::Timed out waiting for mandatory checks on $SOURCE_SHA."
           exit 1
+      - name: Validate mirror credential
+        env:
+          SYNC_PAT: ${{ secrets.CLASSIC4440_LANES_SYNC_PAT }}
+        run: |
+          if [ -z "$SYNC_PAT" ]; then
+            echo "::error::CLASSIC4440_LANES_SYNC_PAT is not configured in Classic4440/lanes Actions secrets."
+            exit 1
+          fi
       - name: Fast-forward the CI mirror
         env:
           SYNC_PAT: ${{ secrets.CLASSIC4440_LANES_SYNC_PAT }}

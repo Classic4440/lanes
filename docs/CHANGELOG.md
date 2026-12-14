@@ -9,7 +9,8 @@
 - Changed mirror synchronization to workflow_run gating: it waits for LANES CI and Release specification gate to pass for the exact source SHA before attempting a fast-forward-only mirror push.
 - Existing floating transport, sticky track controls, and 44px hit targets were preserved; no audio/DSP source was changed.
 - First CI test run executed 283 tests: 271 passed and 12 exposed test-harness issues (repo site.json leaking into PWA unit fixtures, missing App Builder marker guidance after the AGENTS relocation, and PipeWire runtime libraries absent on the runner). These are being corrected before the release gates are accepted.
-- Release status: CI and Cloudflare build checks will be evaluated again after the test-harness corrections. Mirror sync still requires CLASSIC4440_LANES_SYNC_PAT in Classic4440/lanes Actions secrets. Cloudflare Workers Builds still requires a valid build token; live deployment is not claimed.
+- The test harness now isolates PWA fixtures from the live repository site identity, retains the App Builder marker/prohibition contract in root AGENTS.md, and installs the PipeWire libraries required by the offline Web Audio test runtime. CI is rerunning these corrections.
+- Mirror sync now checks both exact-SHA mandatory workflow conclusions before validating the PAT, so an early credential failure cannot short-circuit the required gate wait. Mirror sync still requires CLASSIC4440_LANES_SYNC_PAT in Classic4440/lanes Actions secrets. Cloudflare Workers Builds still requires a valid build token; live deployment is not claimed.
 
 ## 2026-12-14 — Verify workspace ergonomics and mirror CI wiring (0.2.8)
 - Verified the mobile floating transport pill, safe-area positioning, and 44px Play/Stop/BPM/seek controls remain intact.
