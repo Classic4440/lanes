@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — Verify workspace ergonomics and mirror CI wiring (0.2.8)
+- Verified the mobile floating transport pill, safe-area positioning, and 44px Play/Stop/BPM/seek controls remain intact.
+- Verified the desktop transport remains in its frosted sticky header and the track-control sidebar remains pinned to the left while the arrangement scrolls.
+- Verified track selection, mute, solo, delete, volume, pan, and instrument controls retain 44px minimum interactive targets.
+- Audited `.github/workflows/sync-classicbrandco.yml`: it targets `https://github.com/classicbrandco/lanes.git` and references `${{ secrets.CLASSIC4440_LANES_SYNC_PAT }}` exactly. No workflow or audio-engine changes were needed.
+- GitHub Actions: LANES CI (type check, lint, production build) and release-spec validation passed on the preceding CI commit. Mirror sync did not proceed because the runner received an empty `CLASSIC4440_LANES_SYNC_PAT`; the secret must be available in the `Classic4440/lanes` repository Actions context before mirror synchronization can pass.
+
 ## 2026-12-14 — Standardize LANES mirror sync secret (0.2.8)
 - Use the exact uppercase repository secret `CLASSIC4440_LANES_SYNC_PAT` in the ClassicBrandCo sync workflow and its validation message.
 - Retain the existing source-of-truth guard, concurrency protection, and fast-forward-only mirror push; existing CI and release workflows remain unchanged.
