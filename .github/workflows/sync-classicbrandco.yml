@@ -73,6 +73,17 @@ jobs:
           done
           echo "::error::Timed out waiting for mandatory checks on $SOURCE_SHA."
           exit 1
+      - name: Ensure the tested SHA is still current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          current_main="$(gh api -H 'Accept: application/vnd.github+json' "/repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')"
+          if [ "$current_main" != "$SOURCE_SHA" ]; then
+            echo "::notice::Skipping stale tested commit $SOURCE_SHA; current main is $current_main."
+            exit 0
+          fi
       - name: Validate mirror credential
         env:
           SYNC_PAT: ${{ secrets.CLASSIC4440_LANES_SYNC_PAT }}

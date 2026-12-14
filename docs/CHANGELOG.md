@@ -13,7 +13,7 @@
 - Corrected README and docs/LANES-V2.md deployment, test, Worker, and project-persistence instructions; aligned docs/CLOUD_PROJECT_SYNC.md with the current NoteLab repository name.
 - Added the missing npm test command and its test-only dependencies; CI now runs the existing TypeScript and script regression suites before type checking and builds.
 - Added an explicit Cloudflare build/deploy script pair; CI now verifies the cloudflare_module build output for Worker lanes.
-- Changed mirror synchronization to workflow_run gating: it waits for LANES CI and Release specification gate to pass for the exact source SHA before attempting a fast-forward-only mirror push.
+- Changed mirror synchronization to workflow_run gating: it waits for LANES CI and Release specification gate to pass for the exact source SHA, confirms that SHA is still current main, then attempts a fast-forward-only mirror push.
 - CI verification on 515ce248231741fca66fa043a625ec4bb96329a9: 294/294 tests passed, type-check passed, lint passed, standard production build passed, Cloudflare production build passed, and release-spec gate passed.
 - Mirror synchronization then failed at credential validation because the runner received an empty CLASSIC4440_LANES_SYNC_PAT. No mirror push occurred and no Cloudflare deployment is claimed.
 - Cloudflare Workers Builds is still misconfigured: it watches Classic4440/lanes rather than the designated classicbrandco/lanes mirror, uses a build token tied to a deleted Cloudflare API token, and has stale build/deploy commands.
