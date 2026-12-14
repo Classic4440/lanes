@@ -3,21 +3,24 @@
 **Local-first audio studio + deep analysis**  
 (formerly `cam-audio-anylizer`)
 
-Part of the **CAM ecosystem** (4 repos).
+Part of the **CAM ecosystem** (5 active applications).
 
 - **Live / deploy:** Cloudflare Workers (`lanes.uwon.workers.dev`; Worker name `lanes`)
 - **Repo:** https://github.com/Classic4440/lanes
 
 ---
 
-## Role in the ecosystem
+## Repository ownership and role
 
-| Repo | Role |
-|------|------|
-| [NoteLab](https://github.com/Classic4440/NoteLab) | Creation + learning workspace (FL Studio focused) |
-| **lanes** (this) | Deep analysis, stems, MIDI, multi-track arrangement |
-| [camleinad](https://github.com/Classic4440/camleinad) | Public artist website |
-| [camOS](https://github.com/Classic4440/camOS) | Private owner desk |
+| Application | Canonical source | Downstream CI mirror | Production target / role |
+|---|---|---|---|
+| NoteLab | [ClassicBrandCo/NoteLab](https://github.com/ClassicBrandCo/NoteLab) | [Classic4440/NoteLab](https://github.com/Classic4440/NoteLab) | [notelab.uwon.workers.dev](https://notelab.uwon.workers.dev) — creation and learning workspace |
+| **LANES** | [Classic4440/lanes](https://github.com/Classic4440/lanes) | [ClassicBrandCo/Lanes](https://github.com/ClassicBrandCo/Lanes) | [lanes.uwon.workers.dev](https://lanes.uwon.workers.dev) — deep analysis, stems, MIDI and multitrack arrangement |
+| CAM Studio | [ClassicBrandCo/CamStudio](https://github.com/ClassicBrandCo/CamStudio) | [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) | [camstudio.uwon.workers.dev](https://camstudio.uwon.workers.dev) — local-first browser studio |
+| Cam Leinad | [Classic4440/camleinad](https://github.com/Classic4440/camleinad) | [ClassicBrandCo/camleinad](https://github.com/ClassicBrandCo/camleinad) | Cloudflare Pages — public artist website |
+| camOS | [Classic4440/camOS](https://github.com/Classic4440/camOS) | [ClassicBrandCo/camOS](https://github.com/ClassicBrandCo/camOS) | [camos.uwon.workers.dev](https://camos.uwon.workers.dev) — private owner desk |
+
+Lanes is the source of truth for this repository. Its mirror is downstream only; do not reverse this direction or copy another application's source/mirror mapping.
 
 **Developer entry point for the whole system:**  
 → [camOS README](https://github.com/Classic4440/camOS/blob/main/README.md)
@@ -88,11 +91,9 @@ node --experimental-strip-types scripts/analyze-file.ts song.mp3
 
 ---
 
-## Changelog (2026-11-24)
+## Changelog
 
-- Pointed developers to camOS README as the main ecosystem entry point
-- Corrected SYSTEM_MAP to the real 4-repo set
-- Explicitly marked `camleinad-public` as archived / wrong target
+Release history and verification notes are maintained in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 
 ## Shared creative-app account
@@ -113,4 +114,4 @@ The DAW syncs project structure and MIDI snapshots to the private `lanes_project
 
 ## Shared private file library
 
-The shared Supabase project now contains a private `creative-shared-assets` bucket and owner-scoped `creative_shared_assets` metadata table for LANES, NoteLab and CAM Studio. Objects use the path format `{user_id}/{asset_id}/{filename}`, with a 150 MiB limit and authenticated-owner RLS. The bucket is not public. LANES now uploads and restores project audio through the shared bucket and records each asset in `creative_shared_assets`. NoteLab and CAM Studio still need their own library browsing/import controls before cross-app file transfer is complete.
+The shared Supabase project now contains a private `creative-shared-assets` bucket and owner-scoped `creative_shared_assets` metadata table for LANES, NoteLab and CAM Studio. Objects use the path format `{user_id}/{asset_id}/{filename}`, with a 150 MiB limit and authenticated-owner RLS. The bucket is not public. LANES now uploads and restores project audio through the shared bucket and records each asset in `creative_shared_assets`. NoteLab and CAM Studio have shared-library browsing/download flows. Importing a shared asset into each app's own project remains app-specific; do not describe end-to-end cross-app transfer as verified until it has been tested.

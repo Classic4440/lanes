@@ -30,10 +30,10 @@ The only permitted synchronization direction is Classic4440/lanes main → class
 
 | Application | Repository | Production origin | Relationship to Lanes |
 |---|---|---|---|
-| NoteLab | [Classic4440/NoteLab](https://github.com/Classic4440/NoteLab) (private) | https://notelab.uwon.workers.dev | Sends MIDI/project material to Lanes |
-| CAM Studio | [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) (private) | https://camstudio.uwon.workers.dev | Shares the creative-app Supabase account and private asset library |
-| CAM OS | [Classic4440/camOS](https://github.com/Classic4440/camOS) | https://camos.uwon.workers.dev | Separate operating-system identity boundary |
-| Cam Leinad | [Classic4440/camleinad](https://github.com/Classic4440/camleinad) (private) | Artist site | Public artist and release presence |
+| NoteLab | Source/CI: [ClassicBrandCo/NoteLab](https://github.com/ClassicBrandCo/NoteLab); mirror: [Classic4440/NoteLab](https://github.com/Classic4440/NoteLab) | https://notelab.uwon.workers.dev | Sends MIDI/project material to Lanes |
+| CAM Studio | Source/CI: [ClassicBrandCo/CamStudio](https://github.com/ClassicBrandCo/CamStudio); mirror: [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) | https://camstudio.uwon.workers.dev | Shares the creative-app Supabase account and private asset library |
+| CAM OS | Source: [Classic4440/camOS](https://github.com/Classic4440/camOS); mirror: [ClassicBrandCo/camOS](https://github.com/ClassicBrandCo/camOS) | https://camos.uwon.workers.dev | Separate operating-system identity boundary |
+| Cam Leinad | Source: [Classic4440/camleinad](https://github.com/Classic4440/camleinad); mirror: [ClassicBrandCo/camleinad](https://github.com/ClassicBrandCo/camleinad) | Cloudflare Pages | Public artist and release presence |
 
 Use the current NoteLab repository name in new documentation and links. The archived camleinad-public repository is not the active artist-site source.
 
@@ -67,8 +67,8 @@ Lanes currently has two distinct account/session layers; do not conflate them:
 2. LANES CI runs npm test, type checking, lint, the standard production build, and the Cloudflare production build.
 3. The release-spec workflow validates SemVer and the changelog entry.
 4. Only after both workflows pass for the exact source SHA may the mirror workflow push that SHA to classicbrandco/lanes main. Divergent history must fail closed.
-5. The designated deployment mirror is classicbrandco/lanes. Cloudflare Workers Builds must be connected to that mirror, use npm run build:cf, and deploy with npx wrangler deploy --config .output/server/wrangler.json.
-6. The currently observed Cloudflare build configuration is not yet aligned: it is connected to the Classic4440 source repo, its build token references a deleted Cloudflare API token, and its commands are stale. Correct the account-side configuration before treating a future source/mirror sync as a live deployment.
+5. The intended Cloudflare Worker build command is `npm run build:cf`; the intended deploy command is `npx wrangler deploy --config .output/server/wrangler.json`. These are the target commands, not proof that the account-side Workers Builds configuration currently uses them.
+6. The read-only Cloudflare audit dated 2026-12-12 recorded Worker `lanes` at version 33, with its latest returned deployment dated 2026-12-04 10:37:53 UTC and source `wrangler`. That audit did not establish the Workers Builds Git repository, branch, token, or configured commands. The last recorded Workers Builds settings review in this repository noted a connection to the Classic4440 source repo and stale token/command settings; re-read those account settings before changing them or claiming they are fixed.
 7. Verify Cloudflare's build/deployment metadata, Worker version, live app version, and deployed SHA. A successful GitHub workflow or mirror push alone is not a deployment confirmation.
 
 See AGENTS.md for repository-wide engineering rules and docs/RELEASE_VERSIONING_STANDARD.md for the release checklist.

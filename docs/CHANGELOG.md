@@ -5,6 +5,10 @@
 - Increased the shell header height to 44px and the Build information disclosure to a 44×44 target.
 - Corrected the account-control handoff label from the retired NoteLab2 name to NoteLab.
 - No audio engine, project schema, or DSP behavior was changed.
+- Corrected the ecosystem repository map so NoteLab and CAM Studio point to their actual ClassicBrandCo source repositories and Classic4440 deployment mirrors; documented the distinct mappings for all five CAM applications.
+- Replaced the obsolete four-repository README summary with the five-app source/mirror matrix and linked the canonical changelog instead of repeating stale release notes.
+- Clarified that the 2026-12-12 Cloudflare audit observed a Wrangler deployment but did not verify Workers Builds repository/token settings or current live cloud-sync behavior.
+- Updated the mirror workflow to skip stale tested SHAs through explicit step outputs and to verify the destination main SHA after a successful push.
 
 ## 2026-12-14 — Add immutable build identity (0.2.10)
 - Injected app name, semantic version, release channel, full commit SHA, CI/build identifier, and UTC build timestamp at build time.
