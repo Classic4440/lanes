@@ -91,11 +91,9 @@ node --experimental-strip-types scripts/analyze-file.ts song.mp3
 
 ---
 
-## Changelog (2026-11-24)
+## Changelog
 
-- Pointed developers to camOS README as the main ecosystem entry point
-- Corrected SYSTEM_MAP to the real 4-repo set
-- Explicitly marked `camleinad-public` as archived / wrong target
+Release history and verification notes are maintained in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 
 ## Shared creative-app account
@@ -116,4 +114,4 @@ The DAW syncs project structure and MIDI snapshots to the private `lanes_project
 
 ## Shared private file library
 
-The shared Supabase project now contains a private `creative-shared-assets` bucket and owner-scoped `creative_shared_assets` metadata table for LANES, NoteLab and CAM Studio. Objects use the path format `{user_id}/{asset_id}/{filename}`, with a 150 MiB limit and authenticated-owner RLS. The bucket is not public. LANES now uploads and restores project audio through the shared bucket and records each asset in `creative_shared_assets`. NoteLab and CAM Studio still need their own library browsing/import controls before cross-app file transfer is complete.
+The shared Supabase project now contains a private `creative-shared-assets` bucket and owner-scoped `creative_shared_assets` metadata table for LANES, NoteLab and CAM Studio. Objects use the path format `{user_id}/{asset_id}/{filename}`, with a 150 MiB limit and authenticated-owner RLS. The bucket is not public. LANES now uploads and restores project audio through the shared bucket and records each asset in `creative_shared_assets`. NoteLab and CAM Studio have shared-library browsing/download flows. CAM Studio still requires manual import into a project, and the complete cross-app workflow remains subject to live end-to-end verification.

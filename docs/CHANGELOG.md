@@ -18,6 +18,9 @@
 - Mirror sync passed the exact-SHA mandatory-check gate and current-main check, then stopped because CLASSIC4440_LANES_SYNC_PAT was empty in the source Actions runner. No mirror push or Cloudflare deployment is claimed.
 - Corrected the five-app repository map: NoteLab and CAM Studio are sourced from ClassicBrandCo and mirrored to Classic4440; Lanes remains sourced from Classic4440 and mirrored to ClassicBrandCo. CAM OS and Cam Leinad mappings are also documented.
 - Hardened mirror promotion with an explicit freshness output, exact source-SHA push, and post-push destination SHA verification. Stale commits now skip credential validation and all mirror operations.
+- Completed README cleanup: replaced the stale dated changelog copy with the canonical docs/CHANGELOG link and corrected the shared-library status.
+- Added the downstream mirror destinations for CAM OS and Cam Leinad to the Lanes system map, completing all five application mappings.
+- Clarified that the Cloudflare API audit and Workers Builds settings review are separate evidence sources.
 - No audio engine, project schema, or DSP behavior was changed.
 
 ## 2026-12-14 — Add immutable build identity (0.2.10)
