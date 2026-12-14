@@ -30,10 +30,10 @@ The only permitted synchronization direction is Classic4440/lanes main → class
 
 | Application | Repository | Production origin | Relationship to Lanes |
 |---|---|---|---|
-| NoteLab | [Classic4440/NoteLab](https://github.com/Classic4440/NoteLab) (private) | https://notelab.uwon.workers.dev | Sends MIDI/project material to Lanes |
-| CAM Studio | [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) (private) | https://camstudio.uwon.workers.dev | Shares the creative-app Supabase account and private asset library |
-| CAM OS | [Classic4440/camOS](https://github.com/Classic4440/camOS) | https://camos.uwon.workers.dev | Separate operating-system identity boundary |
-| Cam Leinad | [Classic4440/camleinad](https://github.com/Classic4440/camleinad) (private) | Artist site | Public artist and release presence |
+| NoteLab | Source/CI: [ClassicBrandCo/NoteLab](https://github.com/ClassicBrandCo/NoteLab); mirror: [Classic4440/NoteLab](https://github.com/Classic4440/NoteLab) | https://notelab.uwon.workers.dev | Sends MIDI/project material to Lanes |
+| CAM Studio | Source/CI: [ClassicBrandCo/CamStudio](https://github.com/ClassicBrandCo/CamStudio); mirror: [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) | https://camstudio.uwon.workers.dev | Shares the creative-app Supabase account and private asset library |
+| CAM OS | Source: [Classic4440/camOS](https://github.com/Classic4440/camOS); mirror: [ClassicBrandCo/camOS](https://github.com/ClassicBrandCo/camOS) | https://camos.uwon.workers.dev | Separate operating-system identity boundary |
+| Cam Leinad | Source: [Classic4440/camleinad](https://github.com/Classic4440/camleinad); mirror: [ClassicBrandCo/camleinad](https://github.com/ClassicBrandCo/camleinad) | Cloudflare Pages | Public artist and release presence |
 
 Use the current NoteLab repository name in new documentation and links. The archived camleinad-public repository is not the active artist-site source.
 

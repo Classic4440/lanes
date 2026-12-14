@@ -6,6 +6,8 @@
 - Corrected the account-control handoff label from the retired NoteLab2 name to NoteLab.
 - Verification on source commit 0f45fb49f1aacf31af1dd592a48f80e0696fedcd: 297/297 tests passed; type-check, lint, standard production build, Cloudflare production build, and release-spec gate passed.
 - Mirror sync passed the exact-SHA mandatory-check gate and current-main check, then stopped because CLASSIC4440_LANES_SYNC_PAT was empty in the source Actions runner. No mirror push or Cloudflare deployment is claimed.
+- Corrected the five-app repository map: NoteLab and CAM Studio are sourced from ClassicBrandCo and mirrored to Classic4440; Lanes remains sourced from Classic4440 and mirrored to ClassicBrandCo. CAM OS and Cam Leinad mappings are also documented.
+- Hardened mirror promotion with an explicit freshness output, exact source-SHA push, and post-push destination SHA verification. Stale commits now skip credential validation and all mirror operations.
 - No audio engine, project schema, or DSP behavior was changed.
 
 ## 2026-12-14 — Add immutable build identity (0.2.10)

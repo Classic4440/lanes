@@ -10,14 +10,17 @@ Part of the **CAM ecosystem** (4 repos).
 
 ---
 
-## Role in the ecosystem
+## Repository ownership and role
 
-| Repo | Role |
-|------|------|
-| [NoteLab](https://github.com/Classic4440/NoteLab) | Creation + learning workspace (FL Studio focused) |
-| **lanes** (this) | Deep analysis, stems, MIDI, multi-track arrangement |
-| [camleinad](https://github.com/Classic4440/camleinad) | Public artist website |
-| [camOS](https://github.com/Classic4440/camOS) | Private owner desk |
+| Application | Canonical source | Downstream CI mirror | Production target / role |
+|---|---|---|---|
+| NoteLab | [ClassicBrandCo/NoteLab](https://github.com/ClassicBrandCo/NoteLab) | [Classic4440/NoteLab](https://github.com/Classic4440/NoteLab) | [notelab.uwon.workers.dev](https://notelab.uwon.workers.dev) — creation and learning workspace |
+| **LANES** | [Classic4440/lanes](https://github.com/Classic4440/lanes) | [ClassicBrandCo/Lanes](https://github.com/ClassicBrandCo/Lanes) | [lanes.uwon.workers.dev](https://lanes.uwon.workers.dev) — deep analysis, stems, MIDI and multitrack arrangement |
+| CAM Studio | [ClassicBrandCo/CamStudio](https://github.com/ClassicBrandCo/CamStudio) | [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) | [camstudio.uwon.workers.dev](https://camstudio.uwon.workers.dev) — local-first browser studio |
+| Cam Leinad | [Classic4440/camleinad](https://github.com/Classic4440/camleinad) | [ClassicBrandCo/camleinad](https://github.com/ClassicBrandCo/camleinad) | Cloudflare Pages — public artist website |
+| camOS | [Classic4440/camOS](https://github.com/Classic4440/camOS) | [ClassicBrandCo/camOS](https://github.com/ClassicBrandCo/camOS) | [camos.uwon.workers.dev](https://camos.uwon.workers.dev) — private owner desk |
+
+Lanes is the source of truth for this repository. Its mirror is downstream only; do not reverse this direction or copy another application's source/mirror mapping.
 
 **Developer entry point for the whole system:**  
 → [camOS README](https://github.com/Classic4440/camOS/blob/main/README.md)

@@ -74,6 +74,7 @@ jobs:
           echo "::error::Timed out waiting for mandatory checks on $SOURCE_SHA."
           exit 1
       - name: Ensure the tested SHA is still current main
+        id: freshness
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -82,9 +83,12 @@ jobs:
           current_main="$(gh api -H 'Accept: application/vnd.github+json' "/repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')"
           if [ "$current_main" != "$SOURCE_SHA" ]; then
             echo "::notice::Skipping stale tested commit $SOURCE_SHA; current main is $current_main."
+            echo "current=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          echo "current=true" >> "$GITHUB_OUTPUT"
       - name: Validate mirror credential
+        if: steps.freshness.outputs.current == 'true'
         env:
           SYNC_PAT: ${{ secrets.CLASSIC4440_LANES_SYNC_PAT }}
         run: |
@@ -93,11 +97,27 @@ jobs:
             exit 1
           fi
       - name: Fast-forward the CI mirror
+        if: steps.freshness.outputs.current == 'true'
         env:
           SYNC_PAT: ${{ secrets.CLASSIC4440_LANES_SYNC_PAT }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -euo pipefail
           git remote add classicbrandco https://github.com/classicbrandco/lanes.git
           AUTH_HEADER="$(printf 'x-access-token:%s' "$SYNC_PAT" | base64 -w0)"
           git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH_HEADER" \
-            push classicbrandco HEAD:refs/heads/main
+            push classicbrandco "$SOURCE_SHA:refs/heads/main"
+      - name: Verify exact destination SHA
+        if: steps.freshness.outputs.current == 'true'
+        env:
+          SYNC_PAT: ${{ secrets.CLASSIC4440_LANES_SYNC_PAT }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$SYNC_PAT" | base64 -w0)"
+          DESTINATION_SHA="$(git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH_HEADER" ls-remote classicbrandco refs/heads/main | awk '{print $1}')"
+          if [ "$DESTINATION_SHA" != "$SOURCE_SHA" ]; then
+            echo "::error::Mirror SHA mismatch: expected $SOURCE_SHA, found ${DESTINATION_SHA:-none}."
+            exit 1
+          fi
+          echo "Verified classicbrandco/lanes:main at $SOURCE_SHA."
