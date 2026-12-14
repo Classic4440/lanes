@@ -68,7 +68,7 @@ Lanes currently has two distinct account/session layers; do not conflate them:
 3. The release-spec workflow validates SemVer and the changelog entry.
 4. Only after both workflows pass for the exact source SHA may the mirror workflow push that SHA to classicbrandco/lanes main. Divergent history must fail closed.
 5. The designated deployment mirror is classicbrandco/lanes. Cloudflare Workers Builds must be connected to that mirror, use npm run build:cf, and deploy with npx wrangler deploy --config .output/server/wrangler.json.
-6. The currently observed Cloudflare build configuration is not yet aligned: it is connected to the Classic4440 source repo, its build token references a deleted Cloudflare API token, and its commands are stale. Correct the account-side configuration before treating a future source/mirror sync as a live deployment.
+6. The currently observed Cloudflare build configuration is not aligned: it is connected to the Classic4440 source repo instead of the designated ClassicBrandCo mirror, uses a `camstudio build token` backed by a deleted/rolled Cloudflare API token, uses generic rather than Cloudflare-specific build/deploy commands, and has a mis-cased `ViTE_SUPABASE_URL` variable. The last confirmed Worker deployment is version 33 from 2026-12-04; no 0.2.12 deployment SHA is verified. Correct the account-side configuration before treating a future source/mirror sync as a live deployment.
 7. Verify Cloudflare's build/deployment metadata, Worker version, live app version, and deployed SHA. A successful GitHub workflow or mirror push alone is not a deployment confirmation.
 
 See AGENTS.md for repository-wide engineering rules and docs/RELEASE_VERSIONING_STANDARD.md for the release checklist.

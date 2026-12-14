@@ -1,6 +1,6 @@
 # LANES cloud project snapshots
 
-**Status:** project snapshot sync and explicit private-media upload/download implementation pushed; automated CI passed on source commit 0f45fb49f1aacf31af1dd592a48f80e0696fedcd (297/297 tests, type-check, lint, standard build, and Cloudflare build). Live-browser verification and deployment remain pending because the source-to-mirror PAT and Cloudflare Workers Builds account configuration are blocked.
+**Status:** project snapshot sync and explicit private-media upload/download implementation pushed; automated CI passed on source commit 64f345c263a8ca876cf8739d8be6191cdd1f1f15 (300/300 tests, including exact-origin security tests, plus type-check, lint, standard build, and Cloudflare build). Live-browser verification and deployment remain pending because the source-to-mirror PAT and Cloudflare Workers Builds account configuration are blocked.
 
 ## What syncs
 

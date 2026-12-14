@@ -6,6 +6,9 @@
 - Extended npm test to execute the editor-origin security tests.
 - Preserved the configured VITE_NOTELAB_URL and VITE_NOTELAB_ORIGINS allowlist inputs; unlisted origins are rejected.
 - This ports the focused security fix from open PR #2 without importing that PR's superseded CI/build changes.
+- Verification on source commit 64f345c263a8ca876cf8739d8be6191cdd1f1f15: 300/300 tests passed, including the new exact-origin tests; type-check, lint, standard production build, Cloudflare production build, and release-spec gate passed.
+- Mirror promotion passed the exact-SHA and current-main gates, then failed at mirror credential validation because CLASSIC4440_LANES_SYNC_PAT was empty in the source Actions runner. The mirror push and destination-SHA verification were skipped.
+- Cloudflare Workers Builds failed before compilation because the configured build token references a deleted/rolled Cloudflare API token. No deployment is claimed.
 
 ## 2026-12-14 — Enforce 44px shell and control hit areas (0.2.11)
 - Added a global 44×44 CSS-pixel minimum hit area for native buttons, ARIA buttons, sliders, and range inputs.
