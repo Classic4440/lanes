@@ -14,7 +14,7 @@ Part of the **CAM ecosystem** (4 repos).
 
 | Repo | Role |
 |------|------|
-| [NoteLab2](https://github.com/Classic4440/NoteLab2) | Creation + learning workspace (FL Studio focused) |
+| [NoteLab](https://github.com/Classic4440/NoteLab) | Creation + learning workspace (FL Studio focused) |
 | **lanes** (this) | Deep analysis, stems, MIDI, multi-track arrangement |
 | [camleinad](https://github.com/Classic4440/camleinad) | Public artist website |
 | [camOS](https://github.com/Classic4440/camOS) | Private owner desk |
@@ -23,9 +23,9 @@ Part of the **CAM ecosystem** (4 repos).
 → [camOS README](https://github.com/Classic4440/camOS/blob/main/README.md)
 
 Canonical architecture map:  
-→ https://github.com/Classic4440/NoteLab2/blob/main/docs/SYSTEM_MAP.md
+→ **[docs/SYSTEM_MAP.md](docs/SYSTEM_MAP.md)**
 
-Local mirror → **[docs/SYSTEM_MAP.md](docs/SYSTEM_MAP.md)**
+Repository instructions → **[AGENTS.md](AGENTS.md)**
 
 ---
 
@@ -61,12 +61,15 @@ Deeper design and capability notes → **[docs/LANES-V2.md](docs/LANES-V2.md)** 
 
 ## Deploy (Cloudflare)
 
+Install dependencies and build the Cloudflare Worker output:
+
 ```bash
-npm ci
-npm run deploy:cf
+npm install --no-package-lock --no-audit --no-fund
+npm run build:cf
+npx wrangler deploy --config .output/server/wrangler.json
 ```
 
-Or in Cloudflare Workers Builds: build `npm run build:cf`, deploy `npx wrangler deploy --config .output/server/wrangler.json`.
+Cloudflare Workers Builds should use build command npm run build:cf and deploy command npx wrangler deploy --config .output/server/wrangler.json.
 
 ---
 
@@ -74,7 +77,10 @@ Or in Cloudflare Workers Builds: build `npm run build:cf`, deploy `npx wrangler 
 
 ```bash
 npm test
-npx tsc --noEmit
+npm run check
+npm run lint
+npm run build
+npm run build:cf
 node --experimental-strip-types scripts/analyze-file.ts song.mp3
 ```
 
@@ -89,14 +95,14 @@ node --experimental-strip-types scripts/analyze-file.ts song.mp3
 
 ## Shared creative-app account
 
-LANES now exposes a Supabase email/password account control in the top navigation. It uses the same Supabase Auth project as NoteLab2 and CAM Studio:
+LANES now exposes a Supabase email/password account control in the top navigation. It uses the same Supabase Auth project as NoteLab and CAM Studio:
 
 - Supabase project: `adglpnjjavgohrriieme`
 - Production origin: `https://lanes.uwon.workers.dev`
 - Required public build variables: `VITE_SUPABASE_URL` and either `VITE_SUPABASE_PUBLISHABLE_KEY` (recommended) or `VITE_SUPABASE_ANON_KEY`
 - Signup confirmation and password recovery return to the current LANES origin.
 
-Use the same email/password credentials in LANES, NoteLab2 and CAM Studio. These are shared user identities, not a cross-domain browser session: each domain maintains its own session and may require its own sign-in. CAM OS remains a separate identity boundary.
+Use the same email/password credentials in LANES, NoteLab and CAM Studio. These are shared user identities, not a cross-domain browser session: each domain maintains its own session and may require its own sign-in. CAM OS remains a separate identity boundary.
 
 The legacy Better Auth/Grok gate integration remains in the codebase for platform gate and connector flows. It is not the account identity used by the shared `lanes_projects` Supabase table. Project data ownership must use the verified Supabase Auth user ID, never a Better Auth/Grok ID or a client-supplied owner ID.
 
@@ -105,4 +111,4 @@ The DAW syncs project structure and MIDI snapshots to the private `lanes_project
 
 ## Shared private file library
 
-The shared Supabase project now contains a private `creative-shared-assets` bucket and owner-scoped `creative_shared_assets` metadata table for LANES, NoteLab2 and CAM Studio. Objects use the path format `{user_id}/{asset_id}/{filename}`, with a 150 MiB limit and authenticated-owner RLS. The bucket is not public. LANES now uploads and restores project audio through the shared bucket and records each asset in `creative_shared_assets`. NoteLab2 and CAM Studio still need their own library browsing/import controls before cross-app file transfer is complete.
+The shared Supabase project now contains a private `creative-shared-assets` bucket and owner-scoped `creative_shared_assets` metadata table for LANES, NoteLab and CAM Studio. Objects use the path format `{user_id}/{asset_id}/{filename}`, with a 150 MiB limit and authenticated-owner RLS. The bucket is not public. LANES now uploads and restores project audio through the shared bucket and records each asset in `creative_shared_assets`. NoteLab and CAM Studio still need their own library browsing/import controls before cross-app file transfer is complete.

@@ -25,9 +25,13 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-package-lock --no-audit --no-fund
+      - name: Unit and regression tests
+        run: npm test
       - name: Type check
         run: npm run check
       - name: Lint
         run: npm run lint
       - name: Production build
         run: npm run build
+      - name: Cloudflare production build
+        run: npm run build:cf

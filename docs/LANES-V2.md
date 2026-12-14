@@ -4,7 +4,7 @@ LANES is now an editable, saved-in-your-browser studio instead of a read-only an
 
 ## What changed
 
-**Projects (saved locally, nothing uploaded).** Everything lives in your browser's IndexedDB: the project, the original audio, the analysis and a waveform cache. Refreshing the page reopens the last project. New, Open, Save (Ctrl+S, plus autosave), Save as, Rename, Delete, and a `.lanes.json` project file (edits + analysis, no audio; missing audio can be relinked).
+**Projects (local-first with optional cloud sync).** IndexedDB remains the source of truth for the project, original audio, analysis and waveform cache. Signed-in users can sync project manifests to the shared private Supabase project. Original audio is uploaded only through the explicit Upload media action and can be restored with Download from cloud. Refreshing the page reopens the last local project. New, Open, Save (Ctrl+S, plus autosave), Save as, Rename, Delete, and a `.lanes.json` project file (edits + analysis, no audio; missing audio can be relinked).
 
 **Timeline.** Time and bar rulers, zoom (buttons, `+`/`-`, Ctrl+wheel), playhead you can click/drag, per-track rows with mute/solo/volume/pan/meters. Clips: click to select, shift-click or drag a box to multi-select, drag to move (also between compatible tracks), drag edges to trim, `S` split at the playhead, `Ctrl+D` duplicate, `Del` delete, double-click to rename, arrows to nudge, full undo/redo. Snap: off, 1/4, 1/2, 1 beat, 1 bar, anchored on the (editable) BPM and first beat.
 
@@ -26,30 +26,30 @@ LANES is now an editable, saved-in-your-browser studio instead of a read-only an
 
 ## CI mirror synchronization
 
-- `Classic4440/lanes` is the source of truth; the `ClassicBrandCo/Lanes` repository is the CI mirror.
+- Classic4440/lanes is the source of truth; classicbrandco/lanes is the one-way CI mirror.
 - The source repository workflow `.github/workflows/sync-classicbrandco.yml` uses the repository Actions secret `CLASSIC4440_LANES_SYNC_PAT` (exact uppercase spelling). It performs a fast-forward-only push to the mirror's `main` branch and never force-pushes divergent history.
 - Configure the secret in `Classic4440/lanes` → Settings → Secrets and variables → Actions. The token needs repository Contents read/write access to `ClassicBrandCo/Lanes`.
 
 ## Deploying to Cloudflare Workers
 
-The repo builds for Vercel by default. Cloudflare builds are detected automatically (`WORKERS_CI` / `CF_PAGES`), or run:
+The production deployment target is Cloudflare Workers. Install dependencies with npm install --no-package-lock --no-audit --no-fund, then run npm run build:cf. The build:cf script explicitly sets NITRO_PRESET=cloudflare_module and WORKERS_CI=1; npm run deploy:cf additionally invokes Wrangler.
 
-```
-npm ci
-npm run deploy:cf       # builds with NITRO_PRESET=cloudflare_module, then wrangler deploy
-```
-
-The Worker name is pinned to `cam-audio-anylizer` so it updates the existing site. In the Cloudflare dashboard (Workers Builds) use build command `npm run build:cf` and deploy command `npx wrangler deploy --config .output/server/wrangler.json`.
+The Worker name is pinned to lanes in vite.config.ts so Cloudflare deploys to lanes.uwon.workers.dev. In Cloudflare Workers Builds use build command npm run build:cf and deploy command npx wrangler deploy --config .output/server/wrangler.json.
 
 ## Testing
 
 ```
-npm test                                   # 59 tests
-npx tsc --noEmit
+npm test
+npm run check
+npm run lint
+npm run build
+npm run build:cf
 node --experimental-strip-types scripts/analyze-file.ts song.mp3    # analyse a real file
 ```
 
-Tests cover edit operations and undo/redo, IndexedDB persistence across a simulated reload, project-file round trip, the real Web Audio graph rendered offline (clip positions, offsets, fades, mute/solo, pan, stem export), MIDI export, DSP accuracy on synthetic music, and stem separation.
+The test command runs the TypeScript Node test suite and script-level regression tests. CI runs the same test command before type checking and both production builds.
+
+Tests cover edit operations and undo/redo, IndexedDB persistence across a simulated reload, project-file round trip, the Web Audio graph rendered offline, MIDI export, DSP accuracy on synthetic music, and stem separation.
 
 Measured on synthetic tracks (old analyser -> new): tempo exact on 25/42 -> 41/42; key 7/24 -> 24/24; chord accuracy 64% -> 100%; kick F-score 81% -> ~99%; snare precision 29% -> 100%.
 
@@ -61,4 +61,4 @@ Measured on synthetic tracks (old analyser -> new): tempo exact on 25/42 -> 41/4
 - Detected lanes (kick/snare/...) are visual and silent until converted to MIDI.
 - Looping, effects/plug-ins, tempo-changing grids, a velocity lane and a full piano-roll window are not implemented.
 - The project file does not embed audio.
-- Auth/PGlite scaffolding from the original template is untouched but unused by the studio.
+- IndexedDB remains local-first; cloud project manifests and explicit media upload/download are documented in docs/CLOUD_PROJECT_SYNC.md. Live end-to-end cloud verification is separate from unit-test and build results.

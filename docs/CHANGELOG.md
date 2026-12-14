@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-14 — Repair repository guidance, release gates, and Cloudflare build contract (0.2.9)
+- Restored repository-wide engineering instructions at root AGENTS.md and removed the misleading docs/AGENTS.md placeholder.
+- Rewrote docs/SYSTEM_MAP.md as the current Lanes architecture map; corrected NoteLab repository naming, shared identity boundaries, local-first/cloud-sync status, Worker identity, and source-to-mirror release topology.
+- Corrected README and docs/LANES-V2.md deployment, test, Worker, and project-persistence instructions; aligned docs/CLOUD_PROJECT_SYNC.md with the current NoteLab repository name.
+- Added the missing npm test command and its test-only dependencies; CI now runs the existing TypeScript and script regression suites before type checking and builds.
+- Added an explicit Cloudflare build/deploy script pair; CI now verifies the cloudflare_module build output for Worker lanes.
+- Changed mirror synchronization to workflow_run gating: it waits for LANES CI and Release specification gate to pass for the exact source SHA before attempting a fast-forward-only mirror push.
+- Existing floating transport, sticky track controls, and 44px hit targets were preserved; no audio/DSP source was changed.
+- Release status: CI and Cloudflare build checks will be evaluated on this commit. Mirror sync still requires CLASSIC4440_LANES_SYNC_PAT in Classic4440/lanes Actions secrets. Cloudflare Workers Builds still requires a valid build token; live deployment is not claimed.
+
 ## 2026-12-14 — Verify workspace ergonomics and mirror CI wiring (0.2.8)
 - Verified the mobile floating transport pill, safe-area positioning, and 44px Play/Stop/BPM/seek controls remain intact.
 - Verified the desktop transport remains in its frosted sticky header and the track-control sidebar remains pinned to the left while the arrangement scrolls.
