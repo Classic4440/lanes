@@ -11,7 +11,7 @@ Lanes production runs on the Cloudflare Worker named lanes at https://lanes.uwon
 
 ## Build commands
 
-The generic npm run build uses the Vite/Nitro default preset when no target is specified. For the production Cloudflare artifact, always use:
+The generic npm run build currently falls back to the Vercel Nitro preset when no target is specified. That fallback is not the Lanes production target; use npm run build:cf for the Cloudflare Worker artifact. For the production Cloudflare artifact, always use:
 
 ```bash
 npm run build:cf
