@@ -24,15 +24,15 @@ jobs:
           fetch-depth: 0
       - name: Validate mirror credential
         env:
-          SYNC_PAT: ${{ secrets.CLASSIC4440_Lanes_SYNC_PAT }}
+          SYNC_PAT: ${{ secrets.CLASSIC4440_LANES_SYNC_PAT }}
         run: |
           if [ -z "$SYNC_PAT" ]; then
-            echo "::error::CLASSIC4440_Lanes_SYNC_PAT is not configured."
+            echo "::error::CLASSIC4440_LANES_SYNC_PAT is not configured."
             exit 1
           fi
       - name: Fast-forward the CI mirror
         env:
-          SYNC_PAT: ${{ secrets.CLASSIC4440_Lanes_SYNC_PAT }}
+          SYNC_PAT: ${{ secrets.CLASSIC4440_LANES_SYNC_PAT }}
         run: |
           set -euo pipefail
           git remote add classicbrandco https://github.com/ClassicBrandCo/Lanes.git
