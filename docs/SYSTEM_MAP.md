@@ -2,14 +2,14 @@
 
 **Last updated:** 2026-12-14
 
-This document is the Lanes-specific architecture source. The CAM ecosystem overview belongs here so Lanes contributors do not need to rely on an external repository's potentially stale copy.
+This is the Lanes-specific architecture source. Keep repo topology, runtime, identity, and deployment facts aligned with the actual source and Cloudflare configuration.
 
 ## Repository and release topology
 
 | Purpose | Repository / target | Authority |
 |---|---|---|
 | Source of truth and CI | [Classic4440/lanes](https://github.com/Classic4440/lanes), branch main | Authoritative source |
-| CI/deployment mirror | [classicbrandco/lanes](https://github.com/classicbrandco/lanes), branch main | One-way mirror; never edit as source |
+| Deployment/CI mirror | [ClassicBrandCo/Lanes](https://github.com/ClassicBrandCo/Lanes), branch main | One-way mirror; never edit as source |
 | Production Worker | Worker name lanes | Cloudflare deployment target |
 | Live application | https://lanes.uwon.workers.dev | Verify deployed version and SHA after release |
 
@@ -30,7 +30,7 @@ The only permitted synchronization direction is Classic4440/lanes main → class
 | Application | Repository | Production origin | Relationship to Lanes |
 |---|---|---|---|
 | NoteLab | [Classic4440/NoteLab](https://github.com/Classic4440/NoteLab) (private) | https://notelab.uwon.workers.dev | Sends MIDI/project material to Lanes |
-| CAM Studio | [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) (private) | https://camstudio.uwon.workers.dev | Shares creative-app Supabase identity and private asset library |
+| CAM Studio | [Classic4440/CamStudio](https://github.com/Classic4440/CamStudio) (private) | https://camstudio.uwon.workers.dev | Shares the creative-app Supabase account and private asset library |
 | CAM OS | [Classic4440/camOS](https://github.com/Classic4440/camOS) | https://camos.uwon.workers.dev | Separate operating-system identity boundary |
 | Cam Leinad | [Classic4440/camleinad](https://github.com/Classic4440/camleinad) (private) | Artist site | Public artist and release presence |
 
@@ -47,13 +47,18 @@ The handoff uses the browser postMessage bridge and lz-string compression; Stand
 
 The origin allow-list and payload validation are security boundaries. Do not widen accepted origins or weaken validation to make a handoff appear to work.
 
-## Shared identity and data boundaries
+## Identity and data boundaries
 
-- NoteLab, Lanes, and CAM Studio use the shared Supabase Auth project adglpnjjavgohrriieme for creative-app account identity. Each origin maintains its own browser session; shared credentials do not imply a shared cross-origin cookie.
-- CAM OS remains separate. Do not add its origin to the creative-app Auth redirect allow-list or share privileged session material with it.
-- Browser configuration may use the Supabase URL and publishable/anon key only. Never expose a service-role key through a Vite variable.
+Lanes currently has two distinct account/session layers; do not conflate them:
+
+1. **Application session:** Better Auth is mounted at /api/auth/*. It federates Google and X sign-in through the shared Grok auth broker. Each app owns its own same-origin Better Auth session; this is not a shared cross-origin cookie. The deployed app receives per-app GROK_AUTH_* credentials, BETTER_AUTH_URL, BETTER_AUTH_SECRET, and DATABASE_URL when this layer is enabled. The current .grok/app-env.json sets VITE_AUTH_ENABLED=false by default for the workspace's dev-user mode.
+2. **Cloud account:** The Lanes Supabase account control connects to the shared creative-app Supabase Auth project adglpnjjavgohrriieme for cloud project snapshots and shared-library access. NoteLab and CAM Studio also use this Supabase Auth project. This is a separate session from Lanes Better Auth/Grok; one session does not automatically authorize the other.
+
+- Lanes local IndexedDB persistence remains available without either cloud account session.
+- Browser Supabase configuration uses VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or the legacy public VITE_SUPABASE_ANON_KEY). Never expose SUPABASE_SERVICE_ROLE_KEY or any server credential through VITE_*.
 - Project rows and shared asset metadata must remain owner-scoped by authenticated user identity and RLS. Never trust a client-supplied owner ID.
-- Lanes IndexedDB persistence remains available without cloud sign-in. Cloud manifest sync and original-media transfer are separate capabilities; see docs/CLOUD_PROJECT_SYNC.md for current behavior and verification steps.
+- CAM OS remains outside this creative-app Supabase Auth project. Do not add its origin to the creative-app Auth redirect allow-list.
+- Cloud manifest sync and original-media transfer are separate capabilities; see docs/CLOUD_PROJECT_SYNC.md for current behavior and verification steps.
 
 ## CI, build, and deployment
 
@@ -61,7 +66,8 @@ The origin allow-list and payload validation are security boundaries. Do not wid
 2. LANES CI runs npm test, type checking, lint, the standard production build, and the Cloudflare production build.
 3. The release-spec workflow validates SemVer and the changelog entry.
 4. Only after both workflows pass for the exact source SHA may the mirror workflow push that SHA to classicbrandco/lanes main. Divergent history must fail closed.
-5. Cloudflare Workers Builds must use npm run build:cf and deploy npx wrangler deploy --config .output/server/wrangler.json.
-6. Verify Cloudflare's build/deployment metadata, Worker version, live app version, and deployed SHA. A successful GitHub workflow or mirror push alone is not a deployment confirmation.
+5. The designated deployment mirror is classicbrandco/lanes. Cloudflare Workers Builds must be connected to that mirror, use npm run build:cf, and deploy with npx wrangler deploy --config .output/server/wrangler.json.
+6. The currently observed Cloudflare build configuration is not yet aligned: it is connected to the Classic4440 source repo, its build token references a deleted Cloudflare API token, and its commands are stale. Correct the account-side configuration before treating a future source/mirror sync as a live deployment.
+7. Verify Cloudflare's build/deployment metadata, Worker version, live app version, and deployed SHA. A successful GitHub workflow or mirror push alone is not a deployment confirmation.
 
 See AGENTS.md for repository-wide engineering rules and docs/RELEASE_VERSIONING_STANDARD.md for the release checklist.

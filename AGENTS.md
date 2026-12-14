@@ -9,6 +9,7 @@ These instructions apply to the entire repository. Read this file before making 
 - Lanes is a React 19, Vite 8, TanStack Start, and Nitro application deployed as the Cloudflare Worker named lanes at https://lanes.uwon.workers.dev.
 - The Worker name is configured in vite.config.ts. Do not rename it or point it at another environment without an explicit request.
 - IndexedDB is the local source of truth for DAW projects and source audio. Supabase cloud project snapshots and private media storage are optional, authenticated features; preserve their ownership and RLS boundaries.
+- Lanes currently has two distinct account/session layers: its Better Auth app session federates through the Grok auth broker, while the Supabase Auth account control is used for cloud project/shared-library access. Do not assume one session automatically authorizes the other.
 - Keep the audio analysis, DSP, Web Audio rendering, MIDI, project persistence, and editor handoff behavior intact unless the task explicitly requires changing them.
 
 ## Repository and release authority
@@ -47,7 +48,6 @@ These instructions apply to the entire repository. Read this file before making 
 - Keep architecture in docs/SYSTEM_MAP.md; workspace behavior in docs/LANES-V2.md; tempo research in docs/TEMPO-NOTES.md; cloud sync details in docs/CLOUD_PROJECT_SYNC.md; release history in docs/CHANGELOG.md.
 - Keep README.md as the user/developer entry point and link to the canonical documents above.
 - Update documentation when implementation, deployment configuration, or release procedure changes. Remove stale names, paths, commands, and claims rather than copying them forward.
-
 
 ## App Builder compatibility
 

@@ -1,100 +1,47 @@
-# Data & auth — implementation
+# Data and authentication — Lanes
 
-Read this **after** `AGENTS.md` §0.5 has already said the app needs a database
-and/or sign-in. The decision (auth OFF by default, the closed trigger list, "no
-migrations / no `@/lib/db` unless triggered") lives in `AGENTS.md`, not here.
+This file describes the current Lanes implementation. Do not apply generic Grok template assumptions about Neon, a shared browser session, or a single auth provider without checking the code.
 
-Full guides + snippets: the **`neon` skill** (database) and the **`auth` skill**
-(sign-in), under `.grok/skills/`.
+## Data ownership
 
-## Database (`@/lib/db`, server-only)
+- **Local DAW data:** IndexedDB is the source of truth for project state, original audio, analysis arrays, and waveform caches. Local editing and saving must continue to work without a network connection.
+- **Cloud project manifests:** the Supabase table lanes_projects stores versioned project snapshots for signed-in cloud-account users. The manifest is not a replacement for local IndexedDB.
+- **Shared media:** original audio is uploaded only after the user explicitly confirms Upload media. Metadata is stored in creative_shared_assets and the private creative-shared-assets bucket stores the bytes.
+- **RLS:** project rows are scoped by user_id = auth.uid(); shared asset metadata and storage paths must remain owner-scoped. Never trust a client-supplied owner ID.
+- The detailed sync, revision conflict, media transfer, and current verification status live in docs/CLOUD_PROJECT_SYNC.md.
 
-- `const sql = await getSql()` from `@/lib/db`. Use it **only** inside
-  `createServerFn` handlers / server loaders.
-- Dual-mode: a regular Postgres driver (node-postgres, `pg`) when `DATABASE_URL`
-  is set, else a local **PGLite** fallback — so the preview always renders.
-- In preview, PGLite **bootstraps at server start** (`ensureDbReady`) once the
-  app has migrations. Do not remove that.
-- A deployed app is provisioned a real database when it ships `migrations/*.sql`
-  or sign-in. An app that needs one without either says so with
-  `"deploy": {"database": true}` in `.grok/app-env.json` — see the `neon` skill.
+## Two separate account/session layers
 
-## Migrations
+Lanes has two distinct identity systems. A user signed into one is not automatically signed into the other.
 
-- `migrations/*.sql` is the single schema source: applied to **Neon on deploy**
-  (`npm run build` runs `npm run db:migrate`, so Vercel ships with the schema
-  ready) and to the **PGLite** preview automatically on startup.
-- Add the app's tables as ordered files (`migrations/0002_*.sql`), not inline.
-- An app that needs no database adds no `.sql` file, and then no migration runs
-  anywhere.
-- The Better Auth schema sits outside that scope in `migrations/auth/` (neither
-  applier descends into it); the `auth` skill's "Turning sign-in on" copies it
-  up. Do not edit it. Applied files are keyed by **basename**, so a database
-  that already has `0001_auth.sql` will not re-run it.
+### Better Auth application session
 
-## Server functions
+- Better Auth is served by this app at /api/auth/* (see src/lib/auth/server.ts and src/routes/api/auth/$.ts).
+- Google and X sign-in federate through the shared Grok auth broker. Each application owns its own same-origin Better Auth session; there is no cross-origin shared cookie.
+- The deployed environment may provide GROK_AUTH_ISSUER, GROK_AUTH_CLIENT_ID, GROK_AUTH_CLIENT_SECRET, BETTER_AUTH_URL, BETTER_AUTH_SECRET, and DATABASE_URL. These are server-side settings/secrets, never VITE_* variables.
+- The current .grok/app-env.json sets VITE_AUTH_ENABLED=false for the workspace's default dev-user mode. Do not infer production auth state from this local default.
+- Better Auth persistence uses the server database configuration in src/lib/auth/server.ts. PGLite is the local/preview fallback; a deployed Postgres connection is used when DATABASE_URL is provided.
+- Server-only auth code must never be imported into browser modules. Use the existing client, use-current-user hooks, and verified server middleware.
 
-`createServerFn` with input via `.validator()` — the current API on the
-installed version (`.inputValidator()` is deprecated). Examples in the `neon`
-and `auth` skills.
+### Supabase cloud account
 
-## Auth wiring (only once §0.5 says accounts)
+- The Supabase project adglpnjjavgohrriieme backs the creative-app cloud account and shared media library.
+- Lanes exposes a separate Supabase account control for cloud sync/library features. NoteLab and CAM Studio also use the shared Supabase Auth project.
+- Browser code may use VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, or the legacy public VITE_SUPABASE_ANON_KEY. These are public client settings; RLS is the security boundary.
+- SUPABASE_SERVICE_ROLE_KEY and other privileged keys are server-only. Never expose them through VITE_* or import them in browser code.
+- Do not assume the Supabase cloud-account session authorizes Better Auth routes or vice versa.
 
-- The app runs its **own** Better Auth at `/api/auth/*` and federates to the
-  shared Grok auth broker for **Google** and **X**. The only other supported
-  method is this app's own **email/password** (local Better Auth, off by
-  default — enable only via `src/lib/auth/email-password.ts`; **never rewrite**
-  `src/lib/auth/server.ts`). No other social providers, magic links, passkeys,
-  or OTP/phone.
-- Two routes: `src/routes/api/auth/$.ts` (mounts Better Auth at `/api/auth/*`)
-  and `src/routes/login.tsx` (provider buttons via `signIn(providerId)`). Copy
-  the snippets from the `auth` skill.
-- The live-preview popup at `/auth/popup` is served by the template Vite plugin
-  (`vite.config.ts` → `popup.server.ts`); `AGENTS.md` § "First scaffold" states
-  the rule about not adding a React route there.
-- Read the user with `useCurrentUser()` (`@/lib/auth/use-current-user`) and gate
-  UI with `SignedIn` / `SignedOut` / `UserButton` (`@/lib/auth/gates`).
-- Sign-in is **real even in the live preview** — it federates via a baked shared
-  preview client — so a visitor is signed out until they sign in. Build real
-  sign-in; do **NOT** scaffold demo/mock/hardcoded users.
-- **Authorize every server function** with `authMiddleware`
-  (`@/lib/auth/middleware`): `createServerFn().middleware([authMiddleware])`
-  hands the handler a **verified** `context.userId` (resolved from the
-  same-origin session; throws when signed out). Scope **every** query by that
-  `user_id`. Never trust a client-sent id.
+## Migrations and server persistence
 
-## Turning sign-in on (at scaffold or later)
+- The Better Auth schema is maintained under migrations/auth/0001_auth.sql.
+- PGLite is implemented under src/lib/auth/pglite.ts and is used as the local/preview persistence fallback.
+- Do not add Neon-specific migrations, a generic @/lib/db layer, or a new database driver without an explicit architecture decision.
+- The Vite PGLite bootstrap hook is conditional on root-level migration files; do not assume every migration directory is automatically applied by npm run build.
+- There is no npm run db:migrate script in the current package scripts. Do not document or invoke one unless it is deliberately implemented and tested.
 
-`.grok/app-env.json` (`{"VITE_AUTH_ENABLED": "false"}`) is the switch, read by
-`npm run dev` / `build` / `preview` alike through `scripts/with-app-env.mjs` —
-which is why Vite is never started outside those scripts. Follow the `auth`
-skill's **"Turning sign-in on"** (flag, schema, then routes) in that order: the
-routes alone render the disabled branch. `npm run check:auth`, run against a
-live dev server, fails when that server and the next build disagree about the
-flag (exit 0 agree, 1 diverged, 2 could not observe).
+## Security rules
 
-## Env
-
-On deploy the platform injects `DATABASE_URL` + per-app auth creds; live preview
-needs neither (baked preview client, PGLite fallback). Deployed behind the gate,
-signed-in Grok viewers get the app session automatically from `x-grok-identity`
-(see the `auth` skill — `references/grok-identity.md`); the broker federation
-covers anonymous viewers and no-gate contexts.
-
-## HARD RULE — connector / AppData API (backend only)
-
-**Never call connector or AppData APIs from frontend code.**
-
-| Allowed | Forbidden |
-| --- | --- |
-| `createServerFn({ method: "POST" }).handler` that dynamic-imports `@/lib/app-data/client.server` and calls `callTool` | Importing `@/lib/app-data/client.server` from a route component, `useEffect`, event handler, or any client module |
-| UI calling that **server function** only | Browser `fetch("/__gate/app-data/…")`, `fetch` to the connectors host, or any direct CallTool from the client |
-| Types/constants from `@/lib/app-data` (no network) | Putting `x-connector-access-token`, connector JWTs, or gate secrets in client state, props, or `VITE_*` env |
-
-**Flow (required):** browser → **this app's** `createServerFn` → **app backend**
-SDK → public connectors host (`connectors.grok.me`, **auth required**) → gate.
-Unauthenticated hits on the connectors host redirect to gate OIDC sign-in.
-
-If you need Drive / Gmail / calendar / connector data, load the **`app-data`
-skill** (`.grok/skills/app-data/SKILL.md`) and follow it exactly. Do not invent
-a client-side connector client.
+- Scope every cloud row and storage operation to the authenticated owner and preserve the existing RLS policies.
+- Never accept user_id or owner_id from a client as proof of identity.
+- Keep server credentials in server-only Cloudflare secrets. Never use a service-role key in browser code or a VITE_* variable.
+- Keep the two session systems explicit in UI and server authorization. Never silently bridge or elevate one session based on the other.
