@@ -43,7 +43,7 @@
 
 :root {
   /* Height of the Studio / Editor switcher bar (src/components/app-nav.tsx). */
-  --shell-h: 2.5rem;
+  --shell-h: 2.75rem;
   --bg: #0a0a0c;
   --bg-elevated: #121216;
   --bg-subtle: #1a1a20;
@@ -191,5 +191,14 @@
   .idle-playhead,
   .scan-line {
     animation: none !important;
+  }
+}
+
+
+/* Minimum Apple HIG touch targets for all native and ARIA controls. */
+@layer base {
+  :where(button, [role="button"], [role="slider"], input[type="range"]) {
+    min-width: 44px;
+    min-height: 44px;
   }
 }

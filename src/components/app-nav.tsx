@@ -95,7 +95,7 @@ function BuildInfoPopover() {
       <summary
         aria-label="Build information"
         title="Build information"
-        className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
+        className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
       >
         <Info className="size-4" />
       </summary>

@@ -149,7 +149,7 @@ export function AccountControl() {
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h2 id="lanes-account-title" className="font-display text-lg font-semibold">LANES account</h2>
-                <p className="mt-1 text-xs text-muted-foreground">Uses the shared Supabase identity for NoteLab2 and CAM Studio.</p>
+                <p className="mt-1 text-xs text-muted-foreground">Uses the shared Supabase identity for NoteLab and CAM Studio.</p>
               </div>
               <button type="button" aria-label="Close account dialog" className="text-muted-foreground hover:text-foreground" onClick={() => setOpen(false)}>✕</button>
             </div>
@@ -175,19 +175,19 @@ export function AccountControl() {
                 {mode === "sign-up" ? (
                   <label className="block space-y-1 text-sm">
                     <span>Username</span>
-                    <input required minLength={3} maxLength={20} pattern="[a-zA-Z0-9_-]{3,20}" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} className="h-10 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-primary" />
+                    <input required minLength={3} maxLength={20} pattern="[a-zA-Z0-9_-]{3,20}" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} className="h-11 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-primary" />
                   </label>
                 ) : null}
                 {mode !== "update-password" ? (
                   <label className="block space-y-1 text-sm">
                     <span>Email address</span>
-                    <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="h-10 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-primary" />
+                    <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="h-11 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-primary" />
                   </label>
                 ) : null}
                 {mode !== "reset" ? (
                   <label className="block space-y-1 text-sm">
                     <span>{mode === "update-password" ? "New password" : "Password"}</span>
-                    <input required type="password" minLength={8} autoComplete={mode === "sign-up" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="h-10 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-primary" />
+                    <input required type="password" minLength={8} autoComplete={mode === "sign-up" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="h-11 w-full rounded-md border border-border bg-background px-3 outline-none focus:border-primary" />
                   </label>
                 ) : null}
                 {error ? <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-sm text-destructive">{error}</p> : null}
