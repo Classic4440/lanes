@@ -8,7 +8,7 @@ import {
   appNameFromHost,
   createHeadInjector,
   grokXCreatorHeadTags,
-  injectGrokPwaHead,
+  injectGrokPwaHead as injectGrokPwaHeadFromShared,
   isDocumentPath,
   isInstallQuery,
   publicAppHost,
@@ -20,6 +20,13 @@ import {
 import { renderInstallPage } from "./grok-pwa-plugin.mjs";
 
 const TEMPLATE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// Keep unit tests independent of this repository's own src/lib/og/site.json.
+// Tests that need a specific baked site pass an explicit cwd/site fixture.
+function injectGrokPwaHead(html, context = {}) {
+  const cwd = context.cwd ?? mkdtempSync(join(tmpdir(), "grok-pwa-empty-site-"));
+  return injectGrokPwaHeadFromShared(html, { ...context, cwd });
+}
 
 test("injects before </head>", () => {
   const out = injectGrokPwaHead("<html><head><title>x</title></head><body></body></html>");

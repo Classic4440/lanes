@@ -47,3 +47,14 @@ These instructions apply to the entire repository. Read this file before making 
 - Keep architecture in docs/SYSTEM_MAP.md; workspace behavior in docs/LANES-V2.md; tempo research in docs/TEMPO-NOTES.md; cloud sync details in docs/CLOUD_PROJECT_SYNC.md; release history in docs/CHANGELOG.md.
 - Keep README.md as the user/developer entry point and link to the canonical documents above.
 - Update documentation when implementation, deployment configuration, or release procedure changes. Remove stale names, paths, commands, and claims rather than copying them forward.
+
+
+## App Builder compatibility
+
+The optional Grok/App Builder brand-card checks remain part of this repository's platform integration. Their pending marker is /workspace/.grok/og-pending and its suppression expires after 10 minutes. The marker does not change application runtime behavior.
+
+6. **Brand-asset pass**
+When a task requires a custom share card, keep the card-generation work scoped to the brand pass and let the normal source/build work continue. The pass owns the marker at /workspace/.grok/og-pending, which expires after 10 minutes if the pass is interrupted. The pass must self-check its own output with the repository brand-check script before reporting completion. Do not block the parent release verification on the background brand pass: no wait_tasks or get_task_output; report any remaining asset verification honestly.
+
+7. **Release verification**
+Continue with the repository's mandatory test, type-check, lint, production-build, and Cloudflare-build gates. A pending brand marker is not a substitute for passing these checks.

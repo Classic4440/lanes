@@ -8,7 +8,8 @@
 - Added an explicit Cloudflare build/deploy script pair; CI now verifies the cloudflare_module build output for Worker lanes.
 - Changed mirror synchronization to workflow_run gating: it waits for LANES CI and Release specification gate to pass for the exact source SHA before attempting a fast-forward-only mirror push.
 - Existing floating transport, sticky track controls, and 44px hit targets were preserved; no audio/DSP source was changed.
-- Release status: CI and Cloudflare build checks will be evaluated on this commit. Mirror sync still requires CLASSIC4440_LANES_SYNC_PAT in Classic4440/lanes Actions secrets. Cloudflare Workers Builds still requires a valid build token; live deployment is not claimed.
+- First CI test run executed 283 tests: 271 passed and 12 exposed test-harness issues (repo site.json leaking into PWA unit fixtures, missing App Builder marker guidance after the AGENTS relocation, and PipeWire runtime libraries absent on the runner). These are being corrected before the release gates are accepted.
+- Release status: CI and Cloudflare build checks will be evaluated again after the test-harness corrections. Mirror sync still requires CLASSIC4440_LANES_SYNC_PAT in Classic4440/lanes Actions secrets. Cloudflare Workers Builds still requires a valid build token; live deployment is not claimed.
 
 ## 2026-12-14 — Verify workspace ergonomics and mirror CI wiring (0.2.8)
 - Verified the mobile floating transport pill, safe-area positioning, and 44px Play/Stop/BPM/seek controls remain intact.

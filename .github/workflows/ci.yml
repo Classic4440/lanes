@@ -23,6 +23,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install Web Audio runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpipewire-0.3-0 libspa-0.2-modules
       - name: Install dependencies
         run: npm install --no-package-lock --no-audit --no-fund
       - name: Unit and regression tests
